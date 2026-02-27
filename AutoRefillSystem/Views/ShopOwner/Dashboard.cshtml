@@ -1,0 +1,108 @@
+@model AutoRefillSystem.ViewModels.ShopOwnerDashboardViewModel
+@{
+    ViewBag.Title = "Shop Dashboard | Auto Refill System";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Dashboard | Auto Refill System</title>
+    <!-- Google Fonts: Outfit for a premium feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="@Url.Content("~/Content/shop-dashboard.css")" rel="stylesheet" type="text/css" />
+    <style>
+        body { font-family: 'Outfit', sans-serif !important; }
+    </style>
+</head>
+<body class="shop-theme">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="shop-icon"><i class="fas fa-store"></i></div>
+            <div class="shop-name">@Model.VShopName</div>
+            <div class="owner-name" style="opacity: 0.7;">Partner Dashboard</div>
+        </div>
+        <div class="nav-links">
+            <a href="@Url.Action("Dashboard", "ShopOwner")" class="nav-item active"><i class="fas fa-th-large"></i> Overview</a>
+            <a href="@Url.Action("MyProducts", "StockManagement")" class="nav-item"><i class="fas fa-clipboard-list"></i> My Inventory</a>
+            <a href="@Url.Action("RecordStockIn", "StockManagement")" class="nav-item"><i class="fas fa-truck-loading"></i> Refill Stock</a>
+            <a href="#" class="nav-item"><i class="fas fa-file-invoice"></i> Invoices</a>
+            <a href="#" class="nav-item"><i class="fas fa-sliders-h"></i> Settings</a>
+        </div>
+        <div class="sidebar-footer">
+            @using (Html.BeginForm("Logout", "Auth", FormMethod.Post, new { id = "logoutForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-logout">
+                    <i class="fas fa-power-off"></i> 
+                    <span>Logout</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="hero-banner-flex">
+            <div class="hero-text">
+                <h2 class="hero-title">Welcome back, @Model.VOwnerName!</h2>
+                <p class="hero-subtitle">Operational status in @Model.VCity: Active node.</p>
+            </div>
+            <a href="@Url.Action("Dashboard","ShopOwner")" class="sync-btn">Sync Data</a>
+        </div>
+
+        <div class="top-stats">
+            <div class="card">
+                <div class="lbl">Total Inventory</div>
+                <div class="val">@Model.TotalProducts</div>
+                <div class="trend up"><i class="fas fa-check-circle"></i> Active</div>
+            </div>
+            <div class="card @(Model.LowStockCount > 0 ? "urgent" : "")">
+                <div class="lbl">Restock Required</div>
+                <div class="val">@Model.LowStockCount</div>
+                <div class="trend trend-orange"><i class="fas fa-exclamation-triangle"></i> Alert</div>
+            </div>
+            <div class="card">
+                <div class="lbl">Today's Sales</div>
+                <div class="val">@Model.TodaySalesCount</div>
+                <div class="trend up"><i class="fas fa-chart-line"></i> Real-time</div>
+            </div>
+            <div class="card">
+                <div class="lbl">Pending Pickups</div>
+                <div class="val">@Model.PendingOrdersCount</div>
+                <div class="trend trend-indigo"><i class="fas fa-truck"></i> Sync</div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h3 style="font-weight: 800;">Business Operations</h3>
+            <div class="line"></div>
+        </div>
+
+        <div class="quick-grid">
+            <a href="@Url.Action("AddProduct", "StockManagement")" class="op-card">
+                <div class="icon-box"><i class="fas fa-search"></i></div>
+                <b class="op-card-title">Browse Catalog</b>
+                <span class="op-card-desc">Find items from the global catalog</span>
+            </a>
+            <a href="@Url.Action("RecordStockIn", "StockManagement")" class="op-card">
+                <div class="icon-box"><i class="fas fa-plus-square"></i></div>
+                <b class="op-card-title">Refill Stock</b>
+                <span class="op-card-desc">Record shipment arrivals</span>
+            </a>
+            <a href="@Url.Action("MyProducts", "StockManagement")" class="op-card">
+                <div class="icon-box"><i class="fas fa-boxes"></i></div>
+                <b class="op-card-title">Stock Levels</b>
+                <span class="op-card-desc">Manage your existing inventory</span>
+            </a>
+            <a href="@Url.Action("StockInHistory", "StockManagement")" class="op-card">
+                <div class="icon-box"><i class="fas fa-history"></i></div>
+                <b class="op-card-title">History</b>
+                <span class="op-card-desc">View log of past deliveries</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

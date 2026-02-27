@@ -1,0 +1,32 @@
+@{
+    ViewBag.Title = "404 - Station Not Found";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Area Restricted | Auto Refill System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="@Url.Content("~/Content/landing-auth.css")" rel="stylesheet" type="text/css" />
+</head>
+<body class="centered-portal notfound-page">
+    <div class="portal-container" style="text-align: center;">
+        <div style="font-size: 64px; font-weight: 900; color: #f1f5f9; position: absolute; top: -40px; left: 50%; transform: translateX(-50%); z-index: -1;">404</div>
+        <div class="portal-icon" style="color: #ef4444;"><i class="fas fa-satellite-dish"></i></div>
+        <h2>Node Disconnected</h2>
+        <p class="subtitle" style="margin-bottom: 30px;">The requested synchronization point does not exist or has been decommissioned from the network.</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            <a href="@Url.Action("Login", "Auth")" class="portal-btn">
+                <i class="fas fa-sign-in-alt"></i> Login to System
+            </a>
+            
+            <div style="margin-top: 10px; font-size: 13px; color: var(--text-sub);">
+                <a href="@Url.Action("Register", "ShopOwner")" style="color: var(--secondary); text-decoration: none; font-weight: 700;">🏪 Register New Shop</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

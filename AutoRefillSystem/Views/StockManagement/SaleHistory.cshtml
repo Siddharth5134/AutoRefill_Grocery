@@ -1,0 +1,74 @@
+@model AutoRefillSystem.ViewModels.SaleHistoryViewModel
+@{
+    ViewBag.Title = "Sales History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="@Url.Content("~/Content/Inventory_Premium.css")" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<div class="inventory-container">
+    <div class="inventory-header">
+        <div class="header-content">
+            <h1><i class="fas fa-history"></i> Recent Sales</h1>
+            <p>View your latest sales transactions and closing stock levels.</p>
+        </div>
+        <div class="header-actions">
+            <a href="@Url.Action("RecordSale")" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Record New Sale
+            </a>
+            <a href="@Url.Action("MyProducts")" class="btn btn-secondary">
+                <i class="fas fa-boxes"></i> Inventory Overview
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="inventory-card">
+        <div class="card-body no-padding">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Qty Sold</th>
+                        <th>Unit Price</th>
+                        <th>Stock After Sale</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Sales != null && Model.Sales.Count > 0)
+                    {
+                        foreach (var item in Model.Sales)
+                        {
+                            <tr>
+                                <td class="font-bold">@item.DSaleDate.ToString("dd MMM yyyy")</td>
+                                <td>@item.VProductName</td>
+                                <td><span class="badge badge-sale">@item.DQuantitySold.ToString("0.##")</span></td>
+                                <td>₹@(item.DUnitPrice.HasValue ? item.DUnitPrice.Value.ToString("0.00") : "0.00")</td>
+                                <td><span class="text-secondary">@item.DStockAfterSale.ToString("0.##")</span></td>
+                                <td class="text-muted italic">@(string.IsNullOrEmpty(item.VNotes) ? "-" : item.VNotes)</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <i class="fas fa-search"></i>
+                                <p>No sales recorded yet. Start by recording your first sale!</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

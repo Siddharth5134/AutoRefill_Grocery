@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Auto Refill System</title>
+    <!-- Modern Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="@Url.Content("~/Content/modern-core.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">&#128230;</div>
+            <div class="logo-text">AutoRefill</div>
+        </div>
+        <div class="nav-links">
+            @{
+                string userRole = Session["UserRole"] != null ? Session["UserRole"].ToString() : "";
+                string homeAction = userRole == "Admin" ? "Index" : "Dashboard";
+                string homeController = userRole == "Admin" ? "Admin" : "ShopOwner";
+                if (string.IsNullOrEmpty(userRole)) { homeAction = "Login"; homeController = "Auth"; }
+            }
+            <a href="@Url.Action(homeAction, homeController)" class="nav-item-link">&#127968; Home Hub</a>
+            
+            @if (!string.IsNullOrEmpty(userRole))
+            {
+                <div style="margin-top: auto; border-top: 1px solid #e2e8f0; padding-top: 20px;">
+                    @using (Html.BeginForm("Logout", "Auth", FormMethod.Post, new { id = "logoutForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <a href="javascript:document.getElementById('logoutForm').submit()" class="nav-item-link" style="color: #ef4444;">
+                            &#128682; Terminate Session
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="top-nav">
+            <div style="font-size: 14px; font-weight: 600; color: #64748b;">System Node: Operational</div>
+        </div>
+
+        <div class="content-area">
+            @RenderBody()
+        </div>
+
+        <footer class="main-footer">
+            &copy; @DateTime.Now.Year - Auto Refill System. Powering Smart Inventory.
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

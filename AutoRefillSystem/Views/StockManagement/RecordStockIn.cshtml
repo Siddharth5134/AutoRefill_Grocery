@@ -1,0 +1,78 @@
+@model AutoRefillSystem.ViewModels.RecordStockInViewModel
+@{
+    ViewBag.Title = "Record Stock Arrival";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link href="@Url.Content("~/Content/Inventory_Premium.css")" rel="stylesheet" type="text/css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh;">
+<div class="inv-navbar" style="background: linear-gradient(135deg, var(--primary-blue), #0056b3);">
+    <strong>📥 Stock Replenishment</strong>
+    <div class="inv-nav-links">
+        <a href="@Url.Action("MyProducts")"><i class="fas fa-arrow-left"></i> My Inventory</a>
+    </div>
+</div>
+
+<div class="inv-content" style="flex: 1;">
+    <div class="inv-form-container">
+        <div class="inv-form-title">
+            <h2 style="margin:0; color:#2c3e50;">📦 Record New Delivery</h2>
+            <p style="color:#888; font-size:13px; margin:5px 0 0;">Update your shelf levels by recording newly arrived items from suppliers.</p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        { <div class="inv-alert inv-alert-error">@Html.ValidationSummary(true)</div> }
+
+        @using (Html.BeginForm("RecordStockIn", "StockManagement", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="inv-form-group">
+                <label class="inv-label">Product in Inventory</label>
+                @Html.DropDownListFor(m => m.IShopProductID, Model.ShopProductOptions, new { @class = "inv-select" })
+                <div class="inv-field-error">@Html.ValidationMessageFor(m => m.IShopProductID)</div>
+            </div>
+
+            <div class="inv-form-group">
+                <label class="inv-label">Quantity Received</label>
+                @Html.TextBoxFor(m => m.IQuantityAdded, new { @class = "inv-input", @type = "number", min = "1", placeholder = "Units added..." })
+                <div class="inv-field-error">@Html.ValidationMessageFor(m => m.IQuantityAdded)</div>
+            </div>
+
+            <div class="inv-form-group">
+                <label class="inv-label">Arrival Date</label>
+                @Html.TextBoxFor(m => m.DTStockInDate, new { @class = "inv-input", @type = "date", value = DateTime.Today.ToString("yyyy-MM-dd") })
+                <p class="inv-hint">Select the day the shipment arrived.</p>
+                <div class="inv-field-error">@Html.ValidationMessageFor(m => m.DTStockInDate)</div>
+            </div>
+
+            <div class="inv-form-group">
+                <label class="inv-label">Internal Notes</label>
+                @Html.TextAreaFor(m => m.VNotes, new { @class = "inv-textarea", placeholder = "e.g. Batch #401, Received from Central Supplier..." })
+                <div class="inv-field-error">@Html.ValidationMessageFor(m => m.VNotes)</div>
+            </div>
+
+            <div class="inv-form-actions">
+                <button type="submit" class="inv-btn inv-btn-blue" style="flex:2;">
+                   <i class="fas fa-save"></i> Save Stock Count
+                </button>
+                <a href="@Url.Action("MyProducts")" class="inv-btn inv-btn-grey" style="flex:1; justify-content:center;">
+                   Cancel
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<footer style="text-align: center; padding: 20px; color: #999; font-size: 12px; margin-top: auto;">
+    &copy; @DateTime.Now.Year Auto Refill System
+</footer>
+</body>
+</html>

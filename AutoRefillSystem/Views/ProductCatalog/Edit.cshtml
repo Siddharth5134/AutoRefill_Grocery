@@ -1,0 +1,240 @@
+@model AutoRefillSystem.ViewModels.ProductFormViewModel
+@{
+    bool isEdit = Model.IProductID > 0;
+    ViewBag.Title = (isEdit ? "Modify" : "Add") + " Master Product";
+}
+
+<div class="form-portal-wrapper">
+    <div class="form-container-premium">
+        <div class="form-header">
+            <div class="header-icon" style="background: #f59e0b;">
+                <i class="fas fa-edit"></i>
+            </div>
+            <div class="header-text">
+                <h2>Update Master Product</h2>
+                <p>Modify current settings for Product #@Model.IProductID</p>
+            </div>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert-premium error-glow">
+                @Html.ValidationSummary(true)
+            </div>
+        }
+
+        @using (Html.BeginForm("Edit", "ProductCatalog", FormMethod.Post, new { @class = "premium-logic-form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.IProductID)
+
+            <div class="form-grid">
+                <!-- Product Name -->
+                <div class="input-group">
+                    <label>Product Name <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-shopping-basket"></i>
+                        @Html.TextBoxFor(m => m.VProductName, new { placeholder = "e.g. Premium Basmati Rice (5kg)", @class = "p-input" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.VProductName, "", new { @class = "msg-error" })
+                </div>
+
+                <!-- Category -->
+                <div class="input-group">
+                    <label>Master Category <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-tags"></i>
+                        @Html.DropDownListFor(m => m.ICategoryID, Model.CategoryOptions, new { @class = "p-input" })
+                    </div>
+                </div>
+
+                <!-- Price -->
+                <div class="input-group">
+                    <label>Global Default Unit Price (₹) <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-rupee-sign"></i>
+                        @Html.TextBoxFor(m => m.DVDefaultUnitPrice, new { type = "number", step = "0.01", @class = "p-input" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.DVDefaultUnitPrice, "", new { @class = "msg-error" })
+                </div>
+            </div>
+
+            <div class="form-footer">
+                <a href="@Url.Action("Index")" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Catalog
+                </a>
+                <button type="submit" class="btn-primary" style="background: #f59e0b;">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    /* Shared styles copied for isolation/consistency, similar to Create.cshtml */
+    .form-portal-wrapper {
+        padding: 40px 20px;
+        display: flex;
+        justify-content: center;
+        min-height: calc(100vh - 100px);
+        background: #f8fafc;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .form-container-premium {
+        width: 100%;
+        max-width: 650px;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
+        padding: 40px;
+        border: 1px solid #f1f5f9;
+        height: min-content;
+    }
+
+    .form-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 40px;
+        padding-bottom: 25px;
+        border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+    }
+
+    .header-text h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        color: #1e293b;
+    }
+
+    .header-text p {
+        margin: 5px 0 0;
+        color: #64748b;
+        font-size: 15px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .input-group label {
+        display: block;
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 10px;
+        color: #334155;
+    }
+
+    .req { color: #dc2626; }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-wrapper i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .p-input {
+        width: 100%;
+        padding: 14px 15px 14px 45px;
+        border-radius: 14px;
+        border: 1.5px solid #e2e8f0;
+        font-family: inherit;
+        font-size: 15px;
+        transition: all 0.3s;
+        box-sizing: border-box;
+    }
+
+    .p-input:focus {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+        outline: none;
+    }
+
+    .msg-error {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+        font-weight: 500;
+    }
+
+    .form-footer {
+        margin-top: 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .btn-primary {
+        background: #4f46e5;
+        color: white;
+        padding: 14px 28px;
+        border-radius: 14px;
+        border: none;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 14px 20px;
+        border-radius: 14px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+    }
+
+    .btn-secondary:hover {
+        background: #e2e8f0;
+    }
+
+    .alert-premium {
+        padding: 15px 20px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        font-size: 14px;
+    }
+
+    .error-glow {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fee2e2;
+    }
+</style>

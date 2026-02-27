@@ -1,0 +1,110 @@
+@model AutoRefillSystem.ViewModels.AdminDashboardViewModel
+@{
+    ViewBag.Title = "Admin Dashboard | Auto Refill System";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Auto Refill System</title>
+    <!-- Google Fonts: Outfit for a premium feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="@Url.Content("~/Content/admin-dashboard.css")" rel="stylesheet" type="text/css" />
+    <style>
+        body { font-family: 'Outfit', sans-serif !important; }
+    </style>
+</head>
+<body class="admin-theme">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon"><i class="fas fa-layer-group"></i></div>
+            <div class="logo-text">AutoRefill</div>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-item active"><i class="fas fa-chart-line"></i> Summary</a>
+            <a href="#" class="nav-item"><i class="fas fa-boxes"></i> Product Catalog</a>
+            <a href="#" class="nav-item"><i class="fas fa-folder-open"></i> Categories</a>
+            <a href="#" class="nav-item"><i class="fas fa-store"></i> Shop Partners</a>
+            <a href="#" class="nav-item"><i class="fas fa-cog"></i> System Settings</a>
+        </div>
+        <div class="sidebar-footer">
+            @using (Html.BeginForm("Logout", "Auth", FormMethod.Post, new { id = "logoutForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> 
+                    <span>Logout</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="welcome-msg">
+                <h1 style="font-weight: 800;">Admin Dashboard</h1>
+                <p>Global Catalog & Operational Monitoring</p>
+            </div>
+            <div class="user-pill">
+                <div class="avatar-container">A</div>
+                <span class="avatar-text">@Model.VEmail</span>
+            </div>
+        </div>
+
+        <div class="dashboard-stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon primary"><i class="fas fa-cubes"></i></div>
+                <div class="stat-info">
+                    <div class="num">@Model.TotalProductsInCatalog</div>
+                    <div class="lbl">Global Catalog Assets</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-box-green"><i class="fas fa-store"></i></div>
+                <div class="stat-info">
+                    <div class="num">24</div>
+                    <div class="lbl">Active Partner Stores</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-box-orange"><i class="fas fa-exclamation-circle"></i></div>
+                <div class="stat-info">
+                    <div class="num">128</div>
+                    <div class="lbl">Pending Restocks</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header-flex">
+            <h3 class="section-header-title">Quick Catalog Operations</h3>
+            <div class="section-header-line"></div>
+        </div>
+
+        <div class="action-grid">
+            <a href="@Url.Action("Index", "ProductCatalog")" class="action-card">
+                <div class="icon-box"><i class="fas fa-list-alt"></i></div>
+                <span>Catalog Inventory</span>
+            </a>
+            <a href="@Url.Action("Create", "ProductCatalog")" class="action-card">
+                <div class="icon-box"><i class="fas fa-plus-circle"></i></div>
+                <span>Sync New Product</span>
+            </a>
+            <a href="@Url.Action("Index", "ProductCatalog")" class="action-card">
+                <div class="icon-box"><i class="fas fa-edit"></i></div>
+                <span>Modify Assets</span>
+            </a>
+            <a href="@Url.Action("Index", "ProductCatalog")" class="action-card">
+                <div class="icon-box"><i class="fas fa-trash-alt"></i></div>
+                <span>Decommission</span>
+            </a>
+            <a href="#" class="action-card">
+                <div class="icon-box"><i class="fas fa-file-import"></i></div>
+                <span>Bulk Import</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,176 @@
+@model AutoRefillSystem.ViewModels.ShopOwnerRegisterViewModel
+@{
+    ViewBag.Title = "Partner Registration | Auto Refill System";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Registration | Auto Refill System</title>
+    <!-- Google Fonts: Outfit for a premium feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="@Url.Content("~/Content/landing-auth.css")" rel="stylesheet" type="text/css" />
+    <style>
+        body { font-family: 'Outfit', sans-serif !important; }
+        .registration-progress {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+            gap: 15px;
+        }
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+        .step-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            border: 2px solid var(--border-main);
+            transition: all 0.3s;
+        }
+        .progress-step.active { color: var(--secondary); }
+        .progress-step.active .step-circle {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+        .step-line {
+            width: 40px;
+            height: 2px;
+            background: var(--border-main);
+        }
+    </style>
+</head>
+<body class="centered-portal shop-register-page">
+    <div class="portal-container">
+        <div class="portal-header">
+            <div class="portal-icon" style="color: var(--secondary);"><i class="fas fa-user-plus"></i></div>
+            <h2 style="font-weight: 800;">Partner Registration</h2>
+            <p class="subtitle">Join the automated inventory network today.</p>
+        </div>
+
+        <div class="registration-progress">
+            <div id="ps1" class="progress-step active">
+                <div class="step-circle">1</div>
+                <span>Owner</span>
+            </div>
+            <div class="step-line"></div>
+            <div id="ps2" class="progress-step">
+                <div class="step-circle">2</div>
+                <span>Business</span>
+            </div>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div style="background: #fef2f2; border: 1px solid #fee2e2; padding: 15px; border-radius: 12px; margin-bottom: 25px; color: #dc2626; font-size: 14px; font-weight: 500;">
+                @Html.ValidationSummary(true)
+            </div>
+        }
+
+        @using (Html.BeginForm("Register","ShopOwner",FormMethod.Post, new { id = "regForm" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <!-- STEP 1: Personal -->
+            <div id="step1" class="step-section step-active">
+                <div class="portal-grid">
+                    <div class="portal-form-group">
+                        <label class="portal-label">Full Name</label>
+                        @Html.TextBoxFor(m => m.VOwnerName, new { @class = "portal-input", placeholder = "e.g. John Doe" })
+                        <div style="color: #ef4444; font-size: 12px; margin-top: 5px;">@Html.ValidationMessageFor(m => m.VOwnerName)</div>
+                    </div>
+                    <div class="portal-form-group">
+                        <label class="portal-label">Email Address</label>
+                        @Html.TextBoxFor(m => m.VEmail, new { @class = "portal-input", @type = "email", placeholder = "john@example.com" })
+                        <div style="color: #ef4444; font-size: 12px; margin-top: 5px;">@Html.ValidationMessageFor(m => m.VEmail)</div>
+                    </div>
+                    <div class="portal-form-group">
+                        <label class="portal-label">Create Password</label>
+                        @Html.PasswordFor(m => m.VPassword, new { @class = "portal-input", placeholder = "••••••••" })
+                        <div style="color: #ef4444; font-size: 12px; margin-top: 5px;">@Html.ValidationMessageFor(m => m.VPassword)</div>
+                    </div>
+                    <div class="portal-form-group">
+                        <label class="portal-label">Confirm Password</label>
+                        @Html.PasswordFor(m => m.VConfirmPassword, new { @class = "portal-input", placeholder = "••••••••" })
+                        <div style="color: #ef4444; font-size: 12px; margin-top: 5px;">@Html.ValidationMessageFor(m => m.VConfirmPassword)</div>
+                    </div>
+                </div>
+                <button type="button" class="portal-btn" onclick="nextStep()" style="background: var(--secondary); margin-top: 10px;">
+                    <span>Continue to Business Details</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- STEP 2: Business -->
+            <div id="step2" class="step-section">
+                <div class="portal-grid">
+                    <div class="portal-form-group">
+                        <label class="portal-label">Shop Name</label>
+                        @Html.TextBoxFor(m => m.VShopName, new { @class = "portal-input", placeholder = "e.g. Metro Mart" })
+                        <div style="color: #ef4444; font-size: 12px; margin-top: 5px;">@Html.ValidationMessageFor(m => m.VShopName)</div>
+                    </div>
+                    <div class="portal-form-group">
+                        <label class="portal-label">Contact Number</label>
+                        @Html.TextBoxFor(m => m.VPhone, new { @class = "portal-input", placeholder = "+91 00000 00000" })
+                    </div>
+                    <div class="portal-form-group" style="grid-column: 1 / -1;">
+                        <label class="portal-label">Shop Address</label>
+                        @Html.TextBoxFor(m => m.VAddress, new { @class = "portal-input", placeholder = "Full address details" })
+                    </div>
+                    <div class="portal-form-group">
+                        <label class="portal-label">City</label>
+                        @Html.TextBoxFor(m => m.VCity, new { @class = "portal-input", placeholder = "Mumbai" })
+                    </div>
+                    <div class="portal-form-group">
+                        <label class="portal-label">GST Number (Optional)</label>
+                        @Html.TextBoxFor(m => m.VGSTNumber, new { @class = "portal-input", placeholder = "GSTIN" })
+                    </div>
+                </div>
+                <div style="display: flex; gap: 15px; margin-top: 20px;">
+                    <button type="button" class="portal-btn" onclick="prevStep()" style="background: #f1f5f9; color: var(--text-sub); flex: 1; box-shadow: none; border: 1px solid var(--border-main);">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back</span>
+                    </button>
+                    <button type="submit" class="portal-btn" style="flex: 2; background: var(--secondary);">
+                        <span>Complete Registration</span>
+                        <i class="fas fa-check-circle"></i>
+                    </button>
+                </div>
+            </div>
+        }
+
+            Already have an account? <a href="@Url.Action("Login","Auth")" style="color: var(--secondary); font-weight: 700; text-decoration: none;">Login instead</a>
+    </div>
+
+    <script>
+        function nextStep() {
+            document.getElementById('step1').classList.remove('step-active');
+            document.getElementById('step2').classList.add('step-active');
+            document.getElementById('ps1').classList.remove('active');
+            document.getElementById('ps2').classList.add('active');
+        }
+        function prevStep() {
+            document.getElementById('step2').classList.remove('step-active');
+            document.getElementById('step1').classList.add('step-active');
+            document.getElementById('ps2').classList.remove('active');
+            document.getElementById('ps1').classList.add('active');
+        }
+    </script>
+</body>
+</html>

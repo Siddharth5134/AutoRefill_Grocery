@@ -1,0 +1,95 @@
+@model AutoRefillSystem.ViewModels.AddProductToShopViewModel
+@{
+    ViewBag.Title = "Add from Catalog";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link href="@Url.Content("~/Content/Inventory_Premium.css")" rel="stylesheet" type="text/css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh;">
+<div class="inv-navbar">
+    <strong>🏪 Add Product to Shop</strong>
+    <div class="inv-nav-links">
+        <a href="@Url.Action("MyProducts")"><i class="fas fa-arrow-left"></i> Back to Inventory</a>
+    </div>
+</div>
+
+<div class="inv-content" style="flex: 1;">
+    <div class="inv-form-container">
+        <div class="inv-form-title">
+            <h2 style="margin:0; color:#2c3e50;">🗂️ Product Integration</h2>
+            <p style="color:#888; font-size:13px; margin:5px 0 0;">Select a product from the global catalog and set your shop-specific limits.</p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        { <div class="inv-alert inv-alert-error">@Html.ValidationSummary(true)</div> }
+
+        @using (Html.BeginForm("AddProduct", "StockManagement", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div style="background:#f8fafc; padding:20px; border-radius:12px; margin-bottom:25px; border: 1px solid #edf2f7;">
+                <label class="inv-label" style="color:var(--primary-green);"><i class="fas fa-filter"></i> Filter by Category</label>
+                @Html.DropDownListFor(m => m.SelectedCategory, Model.CategoryOptions, new { @class = "inv-select", onchange = "location.href='/StockManagement/AddProduct?categoryId='+this.value;" })
+            </div>
+
+            <div class="inv-form-group">
+                <label class="inv-label">Target Product</label>
+                @Html.DropDownListFor(m => m.IProductID, Model.ProductOptions, new { @class = "inv-select" })
+                <div class="inv-field-error">@Html.ValidationMessageFor(m => m.IProductID)</div>
+            </div>
+
+            <div style="height:1px; background:#eee; margin:25px 0;"></div>
+
+            <div class="inv-form-group">
+                <label class="inv-label">Initial Stock Count</label>
+                @Html.TextBoxFor(m => m.IInitialStock, new { @class = "inv-input", @type = "number", min = "0", placeholder = "0" })
+                <p class="inv-hint">Current quantity available in your storage.</p>
+                <div class="inv-field-error">@Html.ValidationMessageFor(m => m.IInitialStock)</div>
+            </div>
+
+            <div style="display:flex; gap:15px;">
+                <div class="inv-form-group" style="flex:1;">
+                    <label class="inv-label">Reorder Point</label>
+                    @Html.TextBoxFor(m => m.IReorderPoint, new { @class = "inv-input", @type = "number", min = "0" })
+                    <p class="inv-hint">Threshold to trigger auto-refill.</p>
+                    <div class="inv-field-error">@Html.ValidationMessageFor(m => m.IReorderPoint)</div>
+                </div>
+                <div class="inv-form-group" style="flex:1;">
+                    <label class="inv-label">Minimum Buffer</label>
+                    @Html.TextBoxFor(m => m.IMinimumStock, new { @class = "inv-input", @type = "number", min = "0" })
+                    <p class="inv-hint">Safety stock level.</p>
+                    <div class="inv-field-error">@Html.ValidationMessageFor(m => m.IMinimumStock)</div>
+                </div>
+            </div>
+
+            <div class="inv-form-group">
+                <label class="inv-label">Shelf Capacity (Max)</label>
+                @Html.TextBoxFor(m => m.IMaximumStock, new { @class = "inv-input", @type = "number", min = "1" })
+                <p class="inv-hint">Maximum units your shelf can hold.</p>
+                <div class="inv-field-error">@Html.ValidationMessageFor(m => m.IMaximumStock)</div>
+            </div>
+
+            <div class="inv-form-actions">
+                <button type="submit" class="inv-btn inv-btn-green" style="flex:2;">
+                   <i class="fas fa-link"></i> Add to inventory
+                </button>
+                <a href="@Url.Action("MyProducts")" class="inv-btn inv-btn-grey" style="flex:1; justify-content:center;">
+                   Cancel
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<footer style="text-align: center; padding: 20px; color: #999; font-size: 12px; margin-top: auto;">
+    &copy; @DateTime.Now.Year Auto Refill System
+</footer>
+</body>
+</html>
