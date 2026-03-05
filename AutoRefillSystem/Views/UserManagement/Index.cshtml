@@ -1,0 +1,419 @@
+@model AutoRefillSystem.ViewModels.UserListViewModel
+@{
+    ViewBag.Title = "User Management | Auto Refill System";
+}
+
+<style>
+    .um-container {
+        padding: 30px;
+        background: #f8fafc;
+        min-height: calc(100vh - 100px);
+    }
+    .um-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        background: white;
+        padding: 24px;
+        border-radius: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+    .um-header-info h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.02em;
+    }
+    .um-header-info p {
+        margin: 5px 0 0 0;
+        color: #64748b;
+        font-size: 15px;
+    }
+    .header-actions {
+        display: flex;
+        gap: 12px;
+    }
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+    }
+    .btn-primary {
+        background: #6366f1;
+        color: white;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+    .btn-primary:hover {
+        background: #4f46e5;
+        transform: translateY(-2px);
+    }
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #334155;
+    }
+    .btn-secondary:hover {
+        background: #e2e8f0;
+    }
+    
+    .search-card {
+        background: white;
+        padding: 20px;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 25px;
+    }
+    .search-box {
+        display: flex;
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 4px 4px 4px 15px;
+        align-items: center;
+        transition: all 0.2s;
+    }
+    .search-box:focus-within {
+        border-color: #6366f1;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+    .search-box input {
+        border: none;
+        background: transparent;
+        padding: 10px;
+        flex: 1;
+        font-size: 15px;
+        font-family: inherit;
+        outline: none;
+    }
+    .btn-filter {
+        background: #0f172a;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    .um-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .um-table th {
+        background: #f8fafc;
+        padding: 16px 20px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .um-table td {
+        padding: 18px 20px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    .shop-info {
+        display: flex;
+        flex-direction: column;
+    }
+    .shop-title {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 15px;
+    }
+    .owner-subtitle {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 2px;
+    }
+    .contact-info {
+        font-size: 13px;
+        color: #475569;
+    }
+    .contact-info div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+    }
+    .contact-info i {
+        color: #94a3b8;
+        width: 14px;
+    }
+    .badge-city {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .status-active {
+        background: #f0fdf4;
+        color: #16a34a;
+    }
+    .status-inactive {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+    .ops-cell {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+    .btn-op {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .btn-edit { background: #eff6ff; color: #2563eb; }
+    .btn-edit:hover { background: #2563eb; color: white; }
+    .btn-toggle { background: #f1f5f9; color: #475569; }
+    .btn-toggle:hover { background: #475569; color: white; }
+    .btn-delete { background: #fff1f2; color: #e11d48; }
+    .btn-delete:hover { background: #e11d48; color: white; }
+
+    .alert {
+        padding: 18px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+        font-size: 14px;
+    }
+    .alert-error {
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
+    }
+    .alert-success {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 25px;
+        padding: 0 10px;
+    }
+    .page-info { font-size: 13px; color: #64748b; }
+    .page-controls { display: flex; gap: 6px; }
+    .page-btn {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: white;
+        color: #475569;
+        text-decoration: none;
+        font-weight: 600;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s;
+    }
+    .page-btn:hover { border-color: #6366f1; color: #6366f1; }
+    .page-btn.active { background: #6366f1; color: white; border-color: #6366f1; }
+</style>
+
+<div class="um-container">
+    <div class="um-header">
+        <div class="um-header-info">
+            <h1>Partner Network Control</h1>
+            <p>Managing operational connectivity for shop owner nodes</p>
+        </div>
+        <div class="header-actions">
+            <a href="@Url.Action("Create")" class="btn-action btn-primary">
+                <i class="fas fa-plus"></i> Register Partner
+            </a>
+            <a href="@Url.Action("Index", "Admin")" class="btn-action btn-secondary">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage) || TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-error">
+            <i class="fas fa-triangle-exclamation"></i>
+            <span>@(Model.ErrorMessage ?? TempData["ErrorMessage"])</span>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage) || TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-circle-check"></i>
+            <span>@(Model.SuccessMessage ?? TempData["SuccessMessage"])</span>
+        </div>
+    }
+
+    <div class="search-card">
+        @using (Html.BeginForm("Index", "UserManagement", FormMethod.Get, new { @class = "search-form" }))
+        {
+            <div class="search-box">
+                <i class="fas fa-search" style="color: #94a3b8;"></i>
+                <input type="text" name="search" value="@Model.SearchTerm" placeholder="Filter by store name, owner, or digital identifier...">
+                <button type="submit" class="btn-filter">Apply Filter</button>
+            </div>
+        }
+    </div>
+
+    <div class="table-container">
+        <table class="um-table">
+            <thead>
+                <tr>
+                    <th>Store & Proprietor</th>
+                    <th>Connectivity</th>
+                    <th>Region</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Authorization</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Users.Any())
+                {
+                    foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td>
+                                <div class="shop-info">
+                                    <span class="shop-title">@user.VShopName</span>
+                                    <span class="owner-subtitle">Prop. @user.VOwnerName</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="contact-info">
+                                    <div><i class="fas fa-at"></i> @user.VEmail</div>
+                                    <div><i class="fas fa-phone"></i> @user.VPhone</div>
+                                </div>
+                            </td>
+                            <td><span class="badge-city">@user.VCity</span></td>
+                            <td>
+                                @if (user.BIsActive)
+                                {
+                                    <span class="status-pill status-active"><i class="fas fa-globe"></i> Connected</span>
+                                }
+                                else
+                                {
+                                    <span class="status-pill status-inactive"><i class="fas fa-shield-slash"></i> Isolated</span>
+                                }
+                            </td>
+                            <td class="ops-cell">
+                                <a href="@Url.Action("Edit", new { id = user.IShopID })" class="btn-op btn-edit" title="Modify Node">
+                                    <i class="fas fa-user-gear"></i>
+                                </a>
+                                @using (Html.BeginForm("ToggleStatus", "UserManagement", new { id = user.IShopID }, FormMethod.Post, new { style="display:inline;" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-op btn-toggle" title="Toggle Connection">
+                                        <i class="fas @(user.BIsActive ? "fa-toggle-on" : "fa-toggle-off")"></i>
+                                    </button>
+                                }
+                                <button type="button" class="btn-op btn-delete" onclick="confirmPurge(@user.IShopID)" title="Purge Record">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else if (string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 60px; color: #94a3b8;">
+                            <i class="fas fa-users-slash fa-3x" style="margin-bottom: 15px; opacity: 0.3;"></i>
+                            <p style="margin: 0; font-size: 16px;">No operational nodes found in the network.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="pagination">
+            <div class="page-info">
+                Displaying @((Model.PageNumber - 1) * Model.PageSize + 1) - @(Math.Min(Model.PageNumber * Model.PageSize, Model.TotalCount)) of @Model.TotalCount nodes
+            </div>
+            <div class="page-controls">
+                @if (Model.PageNumber > 1)
+                {
+                    <a href="@Url.Action("Index", new { page = Model.PageNumber - 1, search = Model.SearchTerm })" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+                }
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.PageNumber) { <span class="page-btn active">@i</span> }
+                    else if (i <= 3 || i >= Model.TotalPages - 2 || (i >= Model.PageNumber - 1 && i <= Model.PageNumber + 1))
+                    {
+                        <a href="@Url.Action("Index", new { page = i, search = Model.SearchTerm })" class="page-btn">@i</a>
+                    }
+                }
+                @if (Model.PageNumber < Model.TotalPages)
+                {
+                    <a href="@Url.Action("Index", new { page = Model.PageNumber + 1, search = Model.SearchTerm })" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    function confirmPurge(id) {
+        if (confirm("Executing PURGE operation on this node will permanently remove all associative data. Proceed?")) {
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("Delete")/' + id;
+            var token = $('input[name="__RequestVerificationToken"]').val();
+            var hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = '__RequestVerificationToken';
+            hidden.value = token;
+            form.appendChild(hidden);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>

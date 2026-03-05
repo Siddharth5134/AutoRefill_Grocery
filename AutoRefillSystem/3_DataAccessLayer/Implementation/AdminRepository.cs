@@ -21,162 +21,89 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
 
         public int CreateAdmin(Admin admin)
         {
-            if (admin == null) throw new ArgumentNullException("admin");
-
-            /*
-            string spName = "ars.SP_Admin_Create";
-            SqlParameter[] parameters = new SqlParameter[]
+            string spName = "ars.SP_CreateAdmin";
+            var p = new[]
             {
-                new SqlParameter("@VFirstName", admin.VFirstName),
-                new SqlParameter("@VLastName", admin.VLastName),
-                new SqlParameter("@VEmail", admin.VEmail),
-                new SqlParameter("@VPasswordHash", admin.VPasswordHash),
-                new SqlParameter("@BIsActive", admin.BIsActive),
-                new SqlParameter("@DTCreatedDate", admin.DTCreatedDate)
+                new SqlParameter("@VFirstName",     admin.VFirstName),
+                new SqlParameter("@VLastName",      admin.VLastName),
+                new SqlParameter("@VEmail",         admin.VEmail),
+                new SqlParameter("@VPasswordHash",  admin.VPasswordHash),
+                new SqlParameter("@BIsActive",      admin.BIsActive),
+                new SqlParameter("@DTCreatedDate",  admin.DTCreatedDate)
             };
-            */
-
-            string query = "INSERT INTO ars.Admin (VFirstName, VLastName, VEmail, VPasswordHash, BIsActive, DTCreatedDate) " +
-                           "VALUES (@VFirstName, @VLastName, @VEmail, @VPasswordHash, @BIsActive, @DTCreatedDate); SELECT SCOPE_IDENTITY();";
-
-            SqlParameter[] parameters = new SqlParameter[]
-            {
-                new SqlParameter("@VFirstName", admin.VFirstName),
-                new SqlParameter("@VLastName", admin.VLastName),
-                new SqlParameter("@VEmail", admin.VEmail),
-                new SqlParameter("@VPasswordHash", admin.VPasswordHash),
-                new SqlParameter("@BIsActive", admin.BIsActive),
-                new SqlParameter("@DTCreatedDate", admin.DTCreatedDate)
-            };
-
             try
             {
-                object result = _dataConnection.ExecuteScalar(query, parameters);
+                var result = _dataConnection.ExecuteScalar(spName, p);
                 return result != null ? Convert.ToInt32(result) : 0;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error creating admin", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error creating admin: " + ex.Message, ex); }
         }
 
         public Admin GetAdminById(int adminId)
         {
-            /*
-            string spName = "ars.SP_Admin_GetByID";
-            SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@IAdminID", adminId) };
-            */
-
-            string query = "SELECT * FROM ars.Admin WHERE IAdminID = @IAdminID";
-            SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@IAdminID", adminId) };
-
+            string spName = "ars.SP_GetAdminById";
+            var p = new[] { new SqlParameter("@IAdminID", adminId) };
             try
             {
-                DataTable dt = _dataConnection.ExecuteQuery(query, parameters);
-                if (dt.Rows.Count == 0) return null;
-
-                return MapRowToAdmin(dt.Rows[0]);
+                var dt = _dataConnection.ExecuteQuery(spName, p);
+                return dt.Rows.Count == 0 ? null : MapRow(dt.Rows[0]);
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error getting admin by ID", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error getting admin by ID: " + ex.Message, ex); }
         }
 
         public Admin GetAdminByEmail(string email)
         {
-            /*
-            string spName = "ars.SP_Admin_GetByEmail";
-            SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@VEmail", email) };
-            */
-
-            string query = "SELECT * FROM ars.Admin WHERE VEmail = @VEmail";
-            SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@VEmail", email) };
-
+            string spName = "ars.SP_GetAdminByEmail";
+            var p = new[] { new SqlParameter("@VEmail", email) };
             try
             {
-                DataTable dt = _dataConnection.ExecuteQuery(query, parameters);
-                if (dt.Rows.Count == 0) return null;
-
-                return MapRowToAdmin(dt.Rows[0]);
+                var dt = _dataConnection.ExecuteQuery(spName, p);
+                return dt.Rows.Count == 0 ? null : MapRow(dt.Rows[0]);
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error getting admin by email", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error getting admin by email: " + ex.Message, ex); }
         }
 
         public bool UpdateAdmin(Admin admin)
         {
-            if (admin == null) throw new ArgumentNullException("admin");
-
-            /*
-            string spName = "ars.SP_Admin_Update";
-            SqlParameter[] parameters = new SqlParameter[]
+            string spName = "ars.SP_UpdateAdmin";
+            var p = new[]
             {
-                new SqlParameter("@IAdminID", admin.IAdminID),
-                new SqlParameter("@VFirstName", admin.VFirstName),
-                new SqlParameter("@VLastName", admin.VLastName),
-                new SqlParameter("@VEmail", admin.VEmail),
-                new SqlParameter("@VPasswordHash", admin.VPasswordHash),
-                new SqlParameter("@BIsActive", admin.BIsActive)
+                new SqlParameter("@IAdminID",    admin.IAdminID),
+                new SqlParameter("@VFirstName",  admin.VFirstName),
+                new SqlParameter("@VLastName",   admin.VLastName),
+                new SqlParameter("@VEmail",      admin.VEmail),
+                new SqlParameter("@BIsActive",   admin.BIsActive)
             };
-            */
-
-            string query = "UPDATE ars.Admin SET VFirstName = @VFirstName, VLastName = @VLastName, " +
-                           "VEmail = @VEmail, VPasswordHash = @VPasswordHash, BIsActive = @BIsActive WHERE IAdminID = @IAdminID";
-
-            SqlParameter[] parameters = new SqlParameter[]
-            {
-                new SqlParameter("@IAdminID", admin.IAdminID),
-                new SqlParameter("@VFirstName", admin.VFirstName),
-                new SqlParameter("@VLastName", admin.VLastName),
-                new SqlParameter("@VEmail", admin.VEmail),
-                new SqlParameter("@VPasswordHash", admin.VPasswordHash),
-                new SqlParameter("@BIsActive", admin.BIsActive)
-            };
-
             try
             {
-                return _dataConnection.ExecuteNonQuery(query, parameters) > 0;
+                return _dataConnection.ExecuteNonQuery(spName, p) > 0;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error updating admin", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error updating admin: " + ex.Message, ex); }
         }
 
         public bool DeleteAdmin(int adminId)
         {
-            /*
-            string spName = "ars.SP_Admin_Delete";
-            SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@IAdminID", adminId) };
-            */
-
-            string query = "DELETE FROM ars.Admin WHERE IAdminID = @IAdminID";
-            SqlParameter[] parameters = new SqlParameter[] { new SqlParameter("@IAdminID", adminId) };
-
+            string spName = "ars.SP_DeleteAdmin";
+            var p = new[] { new SqlParameter("@IAdminID", adminId) };
             try
             {
-                return _dataConnection.ExecuteNonQuery(query, parameters) > 0;
+                return _dataConnection.ExecuteNonQuery(spName, p) > 0;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error deleting admin", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error deleting admin: " + ex.Message, ex); }
         }
 
-        private Admin MapRowToAdmin(DataRow row)
+        private Admin MapRow(DataRow row)
         {
-            Admin admin = new Admin();
-            admin.IAdminID = (int)row["IAdminID"];
-            admin.VFirstName = (string)row["VFirstName"];
-            admin.VLastName = (string)row["VLastName"];
-            admin.VEmail = (string)row["VEmail"];
-            admin.VPasswordHash = (string)row["VPasswordHash"];
-            admin.DTCreatedDate = (DateTime)row["DTCreatedDate"];
-            admin.BIsActive = (bool)row["BIsActive"];
-            return admin;
+            return new Admin
+            {
+                IAdminID = (int)row["IAdminID"],
+                VFirstName = (string)row["VFirstName"],
+                VLastName = (string)row["VLastName"],
+                VEmail = (string)row["VEmail"],
+                VPasswordHash = (string)row["VPasswordHash"],
+                BIsActive = (bool)row["BIsActive"],
+                DTCreatedDate = (DateTime)row["DTCreatedDate"]
+            };
         }
     }
 }

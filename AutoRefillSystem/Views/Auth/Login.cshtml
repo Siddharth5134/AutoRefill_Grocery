@@ -11,7 +11,7 @@
     <title>Login | Auto Refill System</title>
     <!-- Google Fonts: Outfit for a premium feel -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
     <link href="@Url.Content("~/Content/landing-auth.css")" rel="stylesheet" type="text/css" />
     <style>
         body { font-family: 'Outfit', sans-serif !important; }
@@ -36,15 +36,15 @@
 <body class="centered-portal shop-login-page">
     <div class="portal-container">
         <div class="portal-header">
-            <div class="portal-icon" style="color: var(--secondary);"><i class="fas fa-box-open"></i></div>
-            <h2 style="font-weight: 800;">Welcome Back</h2>
+            <div class="portal-icon" style="color: var(--secondary);"><i class="fas fa-shield-halved"></i></div>
+            <h2 style="font-weight: 800;">Portal Login</h2>
             <p class="subtitle">Access the Auto Refill System ecosystem.</p>
         </div>
 
         @if (TempData["SuccessMessage"] != null)
         {
             <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 12px; margin-bottom: 25px; font-size: 14px; font-weight: 500; border: 1px solid #c3e6cb;">
-                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+                <i class="fas fa-circle-check"></i> @TempData["SuccessMessage"]
             </div>
         }
 
@@ -65,19 +65,19 @@
             </div>
 
             <div class="portal-form-group">
-                <label class="portal-label">Security Password</label>
+                <label class="portal-label">Password</label>
                 @Html.PasswordFor(m => m.VPassword, new { @class = "portal-input", placeholder = "••••••••", autocomplete = "off" })
                 <div style="color: #ef4444; font-size: 12px; margin-top: 5px;">@Html.ValidationMessageFor(m => m.VPassword)</div>
             </div>
 
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 25px;">
                 @Html.CheckBoxFor(m => m.RememberMe, new { style = "width: 18px; height: 18px; cursor: pointer;" })
-                <label style="margin:0; font-size: 14px; color: var(--text-sub); font-weight: 500; cursor: pointer;">Stay signed in</label>
+                <label style="margin:0; font-size: 14px; color: var(--text-sub); font-weight: 500; cursor: pointer;">Remember me</label>
             </div>
 
             <button type="submit" class="portal-btn">
-                <span>Sign In to Station</span>
-                <i class="fas fa-sign-in-alt"></i>
+                <span>Sign Into Dashboard</span>
+                <i class="fas fa-arrow-right"></i>
             </button>
         }
 

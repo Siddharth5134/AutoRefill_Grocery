@@ -102,6 +102,11 @@ namespace AutoRefillSystem
                     )
                 ); 
             });
+            resolver.Register<Controllers.UserManagementController>(delegate { 
+                return new Controllers.UserManagementController(
+                    new ShopService(new ShopRepository(db))
+                ); 
+            });
 
             DependencyResolver.SetResolver(resolver);
         }

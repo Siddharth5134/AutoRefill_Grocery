@@ -39,12 +39,63 @@
                     @Html.ValidationMessageFor(m => m.VProductName, "", new { @class = "msg-error" })
                 </div>
 
+                <!-- Brand -->
+                <div class="input-group">
+                    <label>Brand</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-copyright"></i>
+                        @Html.TextBoxFor(m => m.VBrand, new { placeholder = "e.g. Tata, Amul, Nestle", @class = "p-input" })
+                    </div>
+                </div>
+
                 <!-- Category -->
                 <div class="input-group">
                     <label>Master Category <span class="req">*</span></label>
                     <div class="input-wrapper">
                         <i class="fas fa-tags"></i>
-                        @Html.DropDownListFor(m => m.ICategoryID, Model.CategoryOptions, new { @class = "p-input" })
+                        @Html.DropDownListFor(m => m.ICategoryID, Model.CategoryOptions, new { @class = "p-input", onchange = "updateSubCats(this.value)" })
+                    </div>
+                </div>
+
+                <!-- SubCategory -->
+                <div class="input-group">
+                    <label>Sub Category</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-layer-group"></i>
+                        @Html.DropDownListFor(m => m.ISubCategoryID, Model.SubCategoryOptions, new { @class = "p-input", id = "subCatDropdown" })
+                    </div>
+                </div>
+
+                <!-- Flavor / Variant -->
+                <div class="input-group">
+                    <label>Flavor / Variant</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-blender"></i>
+                        @Html.TextBoxFor(m => m.VFlavor, new { placeholder = "e.g. Chocolate, Masala, Classic", @class = "p-input" })
+                    </div>
+                </div>
+
+                <!-- Pack Size -->
+                <div class="input-group">
+                    <label>Pack Size (Weight/Vol)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-box-open"></i>
+                        @Html.TextBoxFor(m => m.VPackSize, new { placeholder = "e.g. 5kg, 500ml, 1L", @class = "p-input" })
+                    </div>
+                </div>
+
+                <!-- Unit -->
+                <div class="input-group">
+                    <label>Unit <span class="req">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-balance-scale"></i>
+                        @Html.DropDownListFor(m => m.VUnit, new List<SelectListItem> {
+                            new SelectListItem { Text = "PCS - Pieces", Value = "PCS" },
+                            new SelectListItem { Text = "KG - Kilograms", Value = "KG" },
+                            new SelectListItem { Text = "LTR - Liters", Value = "LTR" },
+                            new SelectListItem { Text = "PKT - Packets", Value = "PKT" },
+                            new SelectListItem { Text = "BOX - Boxes", Value = "BOX" }
+                        }, new { @class = "p-input" })
                     </div>
                 </div>
 
@@ -58,6 +109,46 @@
                     @Html.ValidationMessageFor(m => m.DVDefaultUnitPrice, "", new { @class = "msg-error" })
                 </div>
             </div>
+
+            <script>
+                function updateSubCats(catId) {
+                    console.log("Category changed to: " + catId);
+                    var dropdown = document.getElementById('subCatDropdown');
+                    if (!dropdown) { console.error("Dropdown not found!"); return; }
+
+                    dropdown.innerHTML = '<option value="">Loading...</option>';
+                    
+                    if (!catId || catId === "") {
+                        dropdown.innerHTML = '<option value="">-- Select SubCategory --</option>';
+                        return;
+                    }
+
+                    var url = '@Url.Action("GetSubCategories", "ProductCatalog")?categoryId=' + catId;
+                    
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('GET', url, true);
+                    xhr.onreadystatechange = function () {
+                        if (xhr.readyState === 4) {
+                            if (xhr.status === 200) {
+                                var data = JSON.parse(xhr.responseText);
+                                dropdown.innerHTML = '<option value="">-- Select SubCategory --</option>';
+                                if (data && data.length > 0) {
+                                    data.forEach(function(item) {
+                                        var opt = document.createElement('option');
+                                        opt.value = item.value;
+                                        opt.text = item.text;
+                                        dropdown.add(opt);
+                                    });
+                                }
+                            } else {
+                                console.error("Error fetching subcategories: " + xhr.status);
+                                dropdown.innerHTML = '<option value="">-- Error loading --</option>';
+                            }
+                        }
+                    };
+                    xhr.send();
+                }
+            </script>
 
             <div class="form-footer">
                 <a href="@Url.Action("Index")" class="btn-secondary">

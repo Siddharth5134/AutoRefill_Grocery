@@ -30,51 +30,51 @@ namespace AutoRefillSystem.Controllers
 
         // ── GET /ProductCatalog/Index  ──────────────────────────────
         [HttpGet]
-        public ActionResult Index(string search, int? categoryId)
+        public ActionResult Index(string search, int? categoryId, int? subCategoryId, int page = 1)
         {
-            List<Product> products;
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                var r = _productService.SearchProducts(search);
-                products = r.IsSuccess ? r.Data : new List<Product>();
-            }
-            else if (categoryId.HasValue)
-            {
-                var r = _productService.GetProductsByCategory(categoryId.Value);
-                products = r.IsSuccess ? r.Data : new List<Product>();
-            }
-            else
-            {
-                var r = _productService.GetAllProducts();
-                products = r.IsSuccess ? r.Data : new List<Product>();
-            }
+            const int pageSize = 8;
+            var result = _productService.GetGroupedProductsPaged(page, pageSize, search, categoryId, subCategoryId);
+            var pagedResult = result.IsSuccess ? result.Data : new PagedResult<ProductRowViewModel>();
 
             var categoriesResult = _productService.GetAllCategories();
             var categories = categoriesResult.IsSuccess ? categoriesResult.Data : new List<Category>();
 
-            var rows = new List<ProductRowViewModel>();
-            foreach (var p in products)
+            // Fetch subcategories for the filter if category is selected
+            List<SubCategory> subCats = new List<SubCategory>();
+            if (categoryId.HasValue)
             {
-                rows.Add(new ProductRowViewModel
-                {
-                    IProductID         = p.IProductID,
-                    VProductName       = p.VProductName,
-                    VCategoryName      = p.VCategoryName,
-                    DVDefaultUnitPrice = p.DVDefaultUnitPrice
-                });
+                var subResult = _productService.GetSubCategoriesByCategory(categoryId.Value);
+                if (subResult.IsSuccess) subCats = subResult.Data;
             }
 
             var model = new ProductListViewModel
             {
-                Products           = rows,
+                Products           = pagedResult.Items,
                 SearchTerm         = search,
                 SelectedCategoryID = categoryId,
+                SelectedSubCategoryID = subCategoryId,
                 Categories         = categories,
-                TotalCount         = rows.Count
+                SubCategories      = subCats,
+                TotalCount         = pagedResult.TotalCount,
+                PageNumber         = pagedResult.PageNumber,
+                PageSize           = pagedResult.PageSize,
+                TotalPages         = pagedResult.TotalPages
             };
 
             return View(model);
+        }
+
+        [HttpGet]
+        public JsonResult GetSubCategories(int categoryId)
+        {
+            var result = _productService.GetSubCategoriesByCategory(categoryId);
+            var list = new List<object>();
+            if (result.IsSuccess)
+            {
+                foreach (var sc in result.Data)
+                    list.Add(new { value = sc.ISubCategoryID, text = sc.VSubCategoryName });
+            }
+            return Json(list, JsonRequestBehavior.AllowGet);
         }
 
         // ── GET /ProductCatalog/Create ──────────────────────────────
@@ -93,6 +93,7 @@ namespace AutoRefillSystem.Controllers
             if (!ModelState.IsValid)
             {
                 model.CategoryOptions = GetCategorySelectList();
+                model.SubCategoryOptions = model.ICategoryID.HasValue ? GetSubCategorySelectList(model.ICategoryID.Value) : new List<SelectListItem> { new SelectListItem { Text = "-- Select SubCategory --", Value = "" } };
                 return View(model);
             }
 
@@ -110,16 +111,27 @@ namespace AutoRefillSystem.Controllers
                 {
                     ModelState.AddModelError("", "Failed to create new category: " + catResult.ErrorMessage);
                     model.CategoryOptions = GetCategorySelectList();
+                    model.SubCategoryOptions = model.ICategoryID.HasValue ? GetSubCategorySelectList(model.ICategoryID.Value) : new List<SelectListItem> { new SelectListItem { Text = "-- Select SubCategory --", Value = "" } };
                     return View(model);
                 }
             }
 
-            var result = _productService.CreateProduct(model.VProductName, finalCategoryId, model.DVDefaultUnitPrice, CurrentAdminId);
+            var result = _productService.CreateProduct(
+                model.VProductName, 
+                finalCategoryId, 
+                model.ISubCategoryID,
+                model.DVDefaultUnitPrice, 
+                CurrentAdminId,
+                model.VPackSize,
+                model.VUnit,
+                model.VBrand
+            );
 
             if (!result.IsSuccess)
             {
                 ModelState.AddModelError("", result.ErrorMessage);
                 model.CategoryOptions = GetCategorySelectList();
+                model.SubCategoryOptions = model.ICategoryID.HasValue ? GetSubCategorySelectList(model.ICategoryID.Value) : new List<SelectListItem> { new SelectListItem { Text = "-- Select SubCategory --", Value = "" } };
                 return View(model);
             }
 
@@ -150,6 +162,7 @@ namespace AutoRefillSystem.Controllers
             if (!ModelState.IsValid)
             {
                 model.CategoryOptions = GetCategorySelectList();
+                model.SubCategoryOptions = model.ICategoryID.HasValue ? GetSubCategorySelectList(model.ICategoryID.Value) : new List<SelectListItem> { new SelectListItem { Text = "-- Select SubCategory --", Value = "" } };
                 return View(model);
             }
 
@@ -162,12 +175,23 @@ namespace AutoRefillSystem.Controllers
                     finalCategoryId = catResult.Data;
             }
 
-            var result = _productService.UpdateProduct(model.IProductID, model.VProductName, finalCategoryId, model.DVDefaultUnitPrice, CurrentAdminId);
+            var result = _productService.UpdateProduct(
+                model.IProductID, 
+                model.VProductName, 
+                finalCategoryId, 
+                model.ISubCategoryID,
+                model.DVDefaultUnitPrice, 
+                CurrentAdminId,
+                model.VPackSize,
+                model.VUnit,
+                model.VBrand
+            );
 
             if (!result.IsSuccess)
             {
                 ModelState.AddModelError("", result.ErrorMessage);
                 model.CategoryOptions = GetCategorySelectList();
+                model.SubCategoryOptions = model.ICategoryID.HasValue ? GetSubCategorySelectList(model.ICategoryID.Value) : new List<SelectListItem> { new SelectListItem { Text = "-- Select SubCategory --", Value = "" } };
                 return View(model);
             }
 
@@ -203,10 +227,36 @@ namespace AutoRefillSystem.Controllers
                 model.IProductID          = product.IProductID;
                 model.VProductName        = product.VProductName;
                 model.ICategoryID         = product.ICategoryID;
+                model.ISubCategoryID      = product.ISubCategoryID;
                 model.DVDefaultUnitPrice  = product.DVDefaultUnitPrice;
+                model.VBrand              = product.VBrand;
+                model.VFlavor             = product.VFlavor;
+                model.VPackSize           = product.VPackSize;
+                model.VUnit               = product.VUnit;
+
+                if (product.ICategoryID.HasValue)
+                {
+                    model.SubCategoryOptions = GetSubCategorySelectList(product.ICategoryID.Value);
+                }
             }
 
+            if (model.SubCategoryOptions == null) 
+                model.SubCategoryOptions = new List<SelectListItem> { new SelectListItem { Text = "-- Select SubCategory --", Value = "" } };
+
             return model;
+        }
+
+        private List<SelectListItem> GetSubCategorySelectList(int categoryId)
+        {
+            var result = _productService.GetSubCategoriesByCategory(categoryId);
+            var list = new List<SelectListItem>();
+            list.Add(new SelectListItem { Text = "-- Select SubCategory --", Value = "" });
+            if (result.IsSuccess)
+            {
+                foreach (var sc in result.Data)
+                    list.Add(new SelectListItem { Text = sc.VSubCategoryName, Value = sc.ISubCategoryID.ToString() });
+            }
+            return list;
         }
 
         private List<SelectListItem> GetCategorySelectList()

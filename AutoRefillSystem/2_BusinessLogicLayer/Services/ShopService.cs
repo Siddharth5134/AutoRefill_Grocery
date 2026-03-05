@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using AutoRefillSystem.BusinessLogicLayer.Helpers;
 using AutoRefillSystem.BusinessLogicLayer.Interfaces;
 using AutoRefillSystem.DataAccessLayer.Interfaces;
@@ -25,7 +26,6 @@ namespace AutoRefillSystem.BusinessLogicLayer.Services
         {
             try
             {
-                // Validate
                 if (string.IsNullOrEmpty(shopName))
                 {
                     return Result<int>.Failure(ValidationHelper.GetErrorMessage("shopname"), 400);
@@ -41,7 +41,6 @@ namespace AutoRefillSystem.BusinessLogicLayer.Services
                     return Result<int>.Failure(ValidationHelper.GetErrorMessage("password"), 400);
                 }
 
-                // Check email not already used
                 Shop existing = _shopRepository.GetShopByEmail(email);
                 if (existing != null)
                 {
@@ -58,6 +57,8 @@ namespace AutoRefillSystem.BusinessLogicLayer.Services
                 shop.VPhone     = phone;
                 shop.VGSTNumber = gstNumber;
                 shop.BIsActive  = true;
+                shop.DTCreatedDate = DateTime.Now;
+                shop.DTUpdatedDate = DateTime.Now;
 
                 int newId = _shopRepository.CreateShop(shop);
                 if (newId <= 0)
@@ -93,7 +94,6 @@ namespace AutoRefillSystem.BusinessLogicLayer.Services
                     return Result<Shop>.Failure("Invalid email or password", 401);
                 }
 
-                // Update last login timestamp
                 shop.DTUpdatedDate = DateTime.Now;
                 _shopRepository.UpdateShop(shop);
 
@@ -157,6 +157,49 @@ namespace AutoRefillSystem.BusinessLogicLayer.Services
             catch (Exception ex) 
             { 
                 return Result<bool>.Error(ex, "Error updating shop", 500); 
+            }
+        }
+
+        public Result<List<Shop>> GetAllShops()
+        {
+            try
+            {
+                var shops = _shopRepository.GetAllShops();
+                return Result<List<Shop>>.Success(shops, 200);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<Shop>>.Error(ex, "Error getting all shops", 500);
+            }
+        }
+
+        public Result<PagedResult<Shop>> GetShopsPaged(int pageNumber, int pageSize, string search)
+        {
+            try
+            {
+                var paged = _shopRepository.GetShopsPaged(pageNumber, pageSize, search);
+                return Result<PagedResult<Shop>>.Success(paged, 200);
+            }
+            catch (Exception ex)
+            {
+                return Result<PagedResult<Shop>>.Error(ex, "Error getting paged shops", 500);
+            }
+        }
+
+        public Result<bool> DeleteShop(int shopId)
+        {
+            try
+            {
+                bool ok = _shopRepository.DeleteShop(shopId);
+                if (!ok)
+                {
+                    return Result<bool>.Failure("Failed to delete shop", 500);
+                }
+                return Result<bool>.Success(true, 200);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Error(ex, "Error deleting shop", 500);
             }
         }
     }

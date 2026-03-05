@@ -1,7 +1,7 @@
 @model AutoRefillSystem.ViewModels.MyProductsViewModel
 @{
     ViewBag.Title = "Shop Inventory Management";
-    Layout = null; // Single page application feel
+    Layout = null; 
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -9,16 +9,17 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewBag.Title</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="@Url.Content("~/Content/Inventory_Premium.css")" rel="stylesheet" type="text/css" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" />
 </head>
 <body>
 <div class="inv-navbar">
-    <strong>🏪 Merchant Inventory Portal</strong>
+    <strong><i class="fas fa-store"></i> MERCHANT INVENTORY PORTAL</strong>
     <div class="inv-nav-links">
-        <a href="@Url.Action("Dashboard","ShopOwner")"><i class="fas fa-home"></i> Home</a>
-        <a href="@Url.Action("AddProduct","StockManagement")"><i class="fas fa-plus"></i> Add Product</a>
-        <a href="@Url.Action("RecordStockIn","StockManagement")"><i class="fas fa-box"></i> Stock In</a>
+        <a href="@Url.Action("Dashboard","ShopOwner")"><i class="fas fa-chart-pie"></i> Overview</a>
+        <a href="@Url.Action("AddProduct","StockManagement")" class="active"><i class="fas fa-plus"></i> Add Product</a>
+        <a href="@Url.Action("RecordStockIn","StockManagement")"><i class="fas fa-truck-ramp-box"></i> Stock In</a>
         <a href="@Url.Action("StockInHistory","StockManagement")"><i class="fas fa-history"></i> History</a>
     </div>
 </div>
@@ -26,18 +27,16 @@
 <div class="inv-content">
     <div class="inv-page-header">
         <div>
-            <h2>📦 My Shop Inventory</h2>
-            <p style="color: #666; font-size: 14px; margin-top: 5px;">Manage your products, stock levels, and replenishment points.</p>
+            <h2>My Shop Inventory</h2>
+            <p style="color: var(--merchant-text-sub); margin-top: 8px;">Automated replenishment for your Ahmedabad network.</p>
         </div>
-        <a href="@Url.Action("AddProduct","StockManagement")" class="inv-btn inv-btn-green">
+        <a href="@Url.Action("AddProduct","StockManagement")" class="sync-btn">
             <i class="fas fa-plus-circle"></i> Browse Catalog & Add
         </a>
     </div>
 
     @if (TempData["SuccessMessage"] != null)
-    { <div class="inv-alert inv-alert-success"><i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]</div> }
-    @if (TempData["ErrorMessage"] != null)
-    { <div class="inv-alert inv-alert-error"><i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]</div> }
+    { <div class="alert-premium success-glow animation-slide-in" style="padding: 15px 25px; border-radius: 15px; background: var(--merchant-green-glow); color: var(--merchant-green-deep); margin-bottom: 25px; font-weight: 600; display: flex; align-items: center; gap: 12px; border: 1px solid var(--merchant-green-deep);"><i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]</div> }
 
     <div class="inv-stats-grid">
         <div class="inv-stat-card">
@@ -49,25 +48,25 @@
             <div class="lbl">Critical/Low Stock items</div>
         </div>
         <div class="inv-stat-card indigo">
-            <div class="lbl" style="margin-bottom: 10px;">Forecasting Engine</div>
+            <div class="lbl" style="margin-bottom: 12px; color: var(--merchant-green-primary);">FORECASTING ENGINE</div>
             @using (Html.BeginForm("RunIntelligence", "StockManagement", FormMethod.Post))
             {
                 @Html.AntiForgeryToken()
-                <button type="submit" class="inv-btn inv-btn-blue" style="width: 100%; font-size: 13px;">
+                <button type="submit" class="inv-btn-blue" style="width: 100%; border:none; padding:12px; cursor:pointer; border-radius:12px; font-weight:700; color:white;">
                     <i class="fas fa-brain"></i> Recalculate Metrics
                 </button>
             }
-            <div style="font-size: 11px; color: #7f8c8d; margin-top: 8px;">Recalculates Reorder Points using Weighted DAS</div>
+            <div style="font-size: 11px; color: var(--merchant-text-sub); margin-top: 10px;">Powered by Weighted Daily Average (WDA)</div>
         </div>
     </div>
 
     @if (Model.Products == null || Model.Products.Count == 0)
     {
-        <div style="background:white;padding:100px 40px;text-align:center;border-radius:12px;box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
-            <i class="fas fa-shopping-basket" style="font-size: 64px; color: #eee; margin-bottom: 25px;"></i>
-            <h3 style="color: #444; margin-bottom: 10px;">Your inventory is empty</h3>
-            <p style="color: #888; margin-bottom: 30px;">Start adding products from the master catalog to manage your stock.</p>
-            <a href="@Url.Action("AddProduct","StockManagement")" class="inv-btn inv-btn-green">Browse Catalog</a>
+        <div style="background:white;padding:120px 40px;text-align:center;border-radius:30px;box-shadow: var(--merchant-shadow);">
+            <i class="fas fa-shopping-basket" style="font-size: 80px; color: #f1f5f9; margin-bottom: 30px;"></i>
+            <h3 style="color: var(--merchant-text-main); margin-bottom: 15px; font-size: 24px; font-weight: 800;">Your inventory is empty</h3>
+            <p style="color: var(--merchant-text-sub); margin-bottom: 40px; max-width: 500px; margin-inline: auto;">Start adding high-demand products from the global catalog to enable automated refill monitoring.</p>
+            <a href="@Url.Action("AddProduct","StockManagement")" class="sync-btn" style="display:inline-block; padding: 18px 40px; border-radius:18px;">Browse Master Catalog</a>
         </div>
     }
     else
@@ -90,36 +89,36 @@
                 {
                     <tr>
                         <td>
-                            <div style="font-weight: 700; color: #2c3e50;">@sp.VProductName</div>
-                            <div style="font-size: 11px; color: #999;">PID: #@sp.IShopProductID.ToString("D4") (MRP: ₹@sp.DVDefaultUnitPrice.ToString("0.00"))</div>
+                            <div style="font-weight: 800; color: var(--merchant-text-main); font-size: 15px;">@sp.VProductName</div>
+                            <div style="font-size: 11px; color: var(--merchant-text-sub); font-weight: 600; margin-top: 4px;">PID: #@sp.IShopProductID.ToString("D4") · MRP: ₹@sp.DVDefaultUnitPrice.ToString("N2")</div>
                         </td>
-                        <td><span class="inv-badge inv-badge-cat">@sp.VCategory</span></td>
+                        <td><span class="inv-badge inv-badge-cat">@sp.VCategory.ToUpper()</span></td>
                         <td>
-                            <strong style="font-size: 16px;">@sp.ICurrentStock</strong>
+                            <strong style="font-size: 18px; font-weight: 800; color: var(--merchant-text-main);">@sp.ICurrentStock</strong>
                         </td>
-                        <td><span style="color: #e67e22; font-weight: 600;">@sp.IReorderPoint</span></td>
+                        <td><span style="color: #ea580c; font-weight: 800; font-size: 15px;">@sp.IReorderPoint</span></td>
                         <td>
-                            <span style="font-size: 12px; color: #777;">Min: @sp.IMinimumStock / Max: @sp.IMaximumStock</span>
+                            <span style="font-size: 12px; color: var(--merchant-text-sub); font-weight: 600;">Min: @sp.IMinimumStock / Max: @sp.IMaximumStock</span>
                         </td>
                         <td>
                             @if (sp.IsLowStock)
-                            { <span class="inv-badge inv-badge-low"><i class="fas fa-exclamation-circle"></i> Low Stock</span> }
+                            { <span class="inv-badge inv-badge-low"><i class="fas fa-triangle-exclamation"></i> Low Stock</span> }
                             else
-                            { <span class="inv-badge inv-badge-ok"><i class="fas fa-check"></i> Sufficient</span> }
+                            { <span class="inv-badge inv-badge-ok"><i class="fas fa-check-circle"></i> Sufficient</span> }
                         </td>
                         <td style="text-align: center;">
-                            <div style="display: flex; gap: 8px; justify-content: center;">
+                            <div style="display: flex; gap: 10px; justify-content: center;">
                                 <a href="@Url.Action("RecordStockIn","StockManagement", new { shopProductId = sp.IShopProductID })" 
-                                   class="inv-btn inv-btn-blue inv-btn-sm" title="Add Stock">
+                                   class="inv-btn inv-btn-blue" style="padding: 8px 16px; font-size: 12px;" title="Add Stock">
                                    <i class="fas fa-plus"></i> Stock
                                 </a>
                                 @using (Html.BeginForm("RemoveProduct", "StockManagement", FormMethod.Post, new { @style = "display:inline" }))
                                 {
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="shopProductId" value="@sp.IShopProductID"/>
-                                    <button type="submit" class="inv-btn inv-btn-red inv-btn-sm" 
+                                    <button type="submit" class="inv-btn inv-btn-red" style="padding: 8px 16px; font-size: 12px;" 
                                             onclick="return confirm('Stop selling @sp.VProductName? (This ignores historical data)');">
-                                        <i class="fas fa-trash"></i>
+                                        <i class="fas fa-trash-can"></i>
                                     </button>
                                 }
                             </div>
@@ -130,10 +129,10 @@
             </table>
         </div>
     }
+    
+    <footer>
+        &copy; @DateTime.Now.Year Auto Refill System | Ahmedabad Merchant Network
+    </footer>
 </div>
-
-<footer style="text-align: center; padding: 40px; color: #999; font-size: 12px;">
-    &copy; @DateTime.Now.Year Auto Refill System | Mercury Inventory Design
-</footer>
 </body>
 </html>

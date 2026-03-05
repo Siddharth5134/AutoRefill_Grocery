@@ -18,33 +18,20 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
 
         public ProductMetrics GetMetricsByShopProductId(int shopProductId)
         {
-            /*
-            string spName = "ars.SP_ProductMetrics_GetByShopProductID";
+            string spName = "ars.SP_GetMetricsByShopProductId";
             var parameters = new[] { new SqlParameter("@IShopProductID", shopProductId) };
-            */
-
-            string query = "SELECT * FROM ars.ProductMetrics WHERE IShopProductID = @IShopProductID";
-            var parameters = new[] { new SqlParameter("@IShopProductID", shopProductId) };
-
             try
             {
-                var dt = _dataConnection.ExecuteQuery(query, parameters);
-                if (dt.Rows.Count == 0) return null;
-
-                return MapRowToMetrics(dt.Rows[0]);
+                var dt = _dataConnection.ExecuteQuery(spName, parameters);
+                return dt.Rows.Count == 0 ? null : MapRowToMetrics(dt.Rows[0]);
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error getting product metrics", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error getting metrics: " + ex.Message, ex); }
         }
 
         public bool SaveMetrics(ProductMetrics metrics)
         {
-            /*
-            string spName = "ars.SP_ProductMetrics_Save";
-
-            var parameters = new[]
+            string spName = "ars.SP_SaveMetrics";
+            var p = new[]
             {
                 new SqlParameter("@IShopProductID",    metrics.IShopProductID),
                 new SqlParameter("@IShopID",           metrics.IShopID),
@@ -60,43 +47,11 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
                 new SqlParameter("@DTLastCalculated",  metrics.DTLastCalculated),
                 new SqlParameter("@DTUpdatedDate",     (object)metrics.DTUpdatedDate ?? DBNull.Value)
             };
-            */
-
-            string query = @"IF EXISTS (SELECT 1 FROM ars.ProductMetrics WHERE IShopProductID = @IShopProductID)
-                            UPDATE ars.ProductMetrics SET DDAS_30 = @DDAS_30, DDAS_7 = @DDAS_7, DStdDev_30 = @DStdDev_30, 
-                                   DTotalSold_30 = @DTotalSold_30, DTotalSold_7 = @DTotalSold_7, IStockoutDays_30 = @IStockoutDays_30, 
-                                   VVelocityClass = @VVelocityClass, DForecastedDAS = @DForecastedDAS, IDataDaysAvailable = @IDataDaysAvailable, 
-                                   DTLastCalculated = @DTLastCalculated, DTUpdatedDate = @DTUpdatedDate 
-                            WHERE IShopProductID = @IShopProductID
-                            ELSE
-                            INSERT INTO ars.ProductMetrics (IShopProductID, IShopID, DDAS_30, DDAS_7, DStdDev_30, DTotalSold_30, DTotalSold_7, IStockoutDays_30, VVelocityClass, DForecastedDAS, IDataDaysAvailable, DTLastCalculated, DTUpdatedDate)
-                            VALUES (@IShopProductID, @IShopID, @DDAS_30, @DDAS_7, @DStdDev_30, @DTotalSold_30, @DTotalSold_7, @IStockoutDays_30, @VVelocityClass, @DForecastedDAS, @IDataDaysAvailable, @DTLastCalculated, @DTUpdatedDate)";
-
-            var parameters = new[]
-            {
-                new SqlParameter("@IShopProductID",    metrics.IShopProductID),
-                new SqlParameter("@IShopID",           metrics.IShopID),
-                new SqlParameter("@DDAS_30",           metrics.DDAS_30),
-                new SqlParameter("@DDAS_7",            metrics.DDAS_7),
-                new SqlParameter("@DStdDev_30",        metrics.DStdDev_30),
-                new SqlParameter("@DTotalSold_30",     metrics.DTotalSold_30),
-                new SqlParameter("@DTotalSold_7",      metrics.DTotalSold_7),
-                new SqlParameter("@IStockoutDays_30",  metrics.IStockoutDays_30),
-                new SqlParameter("@VVelocityClass",    metrics.VVelocityClass),
-                new SqlParameter("@DForecastedDAS",    metrics.DForecastedDAS ?? (object)DBNull.Value),
-                new SqlParameter("@IDataDaysAvailable",metrics.IDataDaysAvailable),
-                new SqlParameter("@DTLastCalculated",  metrics.DTLastCalculated),
-                new SqlParameter("@DTUpdatedDate",     (object)metrics.DTUpdatedDate ?? DBNull.Value)
-            };
-
             try
             {
-                return _dataConnection.ExecuteNonQuery(query, parameters) > 0;
+                return _dataConnection.ExecuteNonQuery(spName, p) > 0;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error saving product metrics", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error saving metrics via SP: " + ex.Message, ex); }
         }
 
         private ProductMetrics MapRowToMetrics(DataRow row)

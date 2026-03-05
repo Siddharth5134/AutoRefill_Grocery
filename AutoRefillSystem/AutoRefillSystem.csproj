@@ -172,6 +172,7 @@
     <Compile Include="Controllers\TestController.cs" />
     <Compile Include="Controllers\ProductCatalogController.cs" />
     <Compile Include="Controllers\StockManagementController.cs" />
+    <Compile Include="Controllers\UserManagementController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -184,6 +185,7 @@
     <Compile Include="ViewModels\ShopOwnerDashboardViewModel.cs" />
     <Compile Include="ViewModels\ProductViewModel.cs" />
     <Compile Include="ViewModels\StockManagementViewModels.cs" />
+    <Compile Include="ViewModels\UserViewModel.cs" />
     <Compile Include="Filters\RoleAuthorizeAttribute.cs" />
     <Compile Include="2_BusinessLogicLayer\Interfaces\IAdminService.cs" />
     <Compile Include="2_BusinessLogicLayer\Interfaces\IShopService.cs" />
@@ -204,6 +206,7 @@
     <Compile Include="2_BusinessLogicLayer\Helpers\FormattingHelper.cs" />
     <Compile Include="2_BusinessLogicLayer\Helpers\SessionHelper.cs" />
     <Compile Include="3_DataAccessLayer\Models\Category.cs" />
+    <Compile Include="3_DataAccessLayer\Models\SubCategory.cs" />
     <Compile Include="3_DataAccessLayer\Models\Admin.cs" />
     <Compile Include="3_DataAccessLayer\Models\Shop.cs" />
     <Compile Include="3_DataAccessLayer\Models\Product.cs" />
@@ -214,6 +217,7 @@
     <Compile Include="3_DataAccessLayer\Models\ProductMetrics.cs" />
     <Compile Include="3_DataAccessLayer\Models\PurchaseOrder.cs" />
     <Compile Include="3_DataAccessLayer\Models\PurchaseOrderItem.cs" />
+    <Compile Include="3_DataAccessLayer\Models\PagedResult.cs" />
     <Compile Include="3_DataAccessLayer\Interfaces\IDataConnection.cs" />
     <Compile Include="3_DataAccessLayer\Interfaces\IAdminRepository.cs" />
     <Compile Include="3_DataAccessLayer\Interfaces\IShopRepository.cs" />
@@ -363,6 +367,9 @@
     <Content Include="Views\ProductCatalog\Index.cshtml" />
     <Content Include="Views\ProductCatalog\Create.cshtml" />
     <Content Include="Views\ProductCatalog\Edit.cshtml" />
+    <Content Include="Views\UserManagement\Index.cshtml" />
+    <Content Include="Views\UserManagement\Create.cshtml" />
+    <Content Include="Views\UserManagement\Edit.cshtml" />
     <Content Include="Views\Error\NotFound.cshtml" />
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_LoginPartial.cshtml" />

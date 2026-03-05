@@ -39,7 +39,7 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
 
         // ── ExecuteQuery ──
 
-        public DataTable ExecuteQuery(string commandText, SqlParameter[] parameters, CommandType commandType = CommandType.Text)
+        public DataTable ExecuteQuery(string commandText, SqlParameter[] parameters, CommandType commandType = CommandType.StoredProcedure)
         {
             using (var connection = GetConnection())
             {
@@ -71,17 +71,17 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
 
         public DataTable ExecuteQuery(string commandText)
         {
-            return ExecuteQuery(commandText, null, CommandType.Text);
+            return ExecuteQuery(commandText, null, CommandType.StoredProcedure);
         }
 
         public DataTable ExecuteQuery(string commandText, SqlParameter[] parameters)
         {
-            return ExecuteQuery(commandText, parameters, CommandType.Text);
+            return ExecuteQuery(commandText, parameters, CommandType.StoredProcedure);
         }
 
         // ── ExecuteNonQuery ──
 
-        public int ExecuteNonQuery(string commandText, SqlParameter[] parameters, CommandType commandType = CommandType.Text)
+        public int ExecuteNonQuery(string commandText, SqlParameter[] parameters, CommandType commandType = CommandType.StoredProcedure)
         {
             using (var connection = GetConnection())
             {
@@ -110,17 +110,17 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
 
         public int ExecuteNonQuery(string commandText)
         {
-            return ExecuteNonQuery(commandText, null, CommandType.Text);
+            return ExecuteNonQuery(commandText, null, CommandType.StoredProcedure);
         }
 
         public int ExecuteNonQuery(string commandText, SqlParameter[] parameters)
         {
-            return ExecuteNonQuery(commandText, parameters, CommandType.Text);
+            return ExecuteNonQuery(commandText, parameters, CommandType.StoredProcedure);
         }
 
         // ── ExecuteScalar ──
 
-        public object ExecuteScalar(string commandText, SqlParameter[] parameters, CommandType commandType = CommandType.Text)
+        public object ExecuteScalar(string commandText, SqlParameter[] parameters, CommandType commandType = CommandType.StoredProcedure)
         {
             using (var connection = GetConnection())
             {
@@ -149,12 +149,12 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
 
         public object ExecuteScalar(string commandText)
         {
-            return ExecuteScalar(commandText, null, CommandType.Text);
+            return ExecuteScalar(commandText, null, CommandType.StoredProcedure);
         }
 
         public object ExecuteScalar(string commandText, SqlParameter[] parameters)
         {
-            return ExecuteScalar(commandText, parameters, CommandType.Text);
+            return ExecuteScalar(commandText, parameters, CommandType.StoredProcedure);
         }
     }
 }

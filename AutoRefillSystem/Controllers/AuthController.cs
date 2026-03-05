@@ -83,7 +83,7 @@ namespace AutoRefillSystem.Controllers
             }
 
             // ── 3. Neither matched ────────────────────────────────
-            ModelState.AddModelError("", "Invalid email or password.");
+            ModelState.AddModelError("", "Incorrect Credentials or Unauthorized Access. Please check your email and password.");
             return View(model);
         }
 

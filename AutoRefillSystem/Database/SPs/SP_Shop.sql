@@ -1,9 +1,9 @@
 USE BasicTraining;
 GO
 
-IF OBJECT_ID('ars.SP_Shop_Create') IS NOT NULL DROP PROCEDURE ars.SP_Shop_Create;
+IF OBJECT_ID('ars.SP_CreateShop') IS NOT NULL DROP PROCEDURE ars.SP_CreateShop;
 GO
-CREATE PROCEDURE ars.SP_Shop_Create
+CREATE PROCEDURE ars.SP_CreateShop
     @VShopName NVARCHAR(200),
     @VOwnerName NVARCHAR(150),
     @VEmail NVARCHAR(200),
@@ -30,40 +30,38 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID('ars.SP_Shop_GetByID') IS NOT NULL DROP PROCEDURE ars.SP_Shop_GetByID;
+IF OBJECT_ID('ars.SP_GetShopById') IS NOT NULL DROP PROCEDURE ars.SP_GetShopById;
 GO
-CREATE PROCEDURE ars.SP_Shop_GetByID
+CREATE PROCEDURE ars.SP_GetShopById
     @IShopID INT
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT IShopID, VShopName, VOwnerName, VEmail, VPassword, VAddress, VCity, VPhone, VGSTNumber, DTCreatedDate, DTUpdatedDate, BIsActive
     FROM ars.Shop 
-    WHERE IShopID = @IShopID AND BIsActive = 1;
+    WHERE IShopID = @IShopID;
 END
 GO
 
-IF OBJECT_ID('ars.SP_Shop_GetByEmail') IS NOT NULL DROP PROCEDURE ars.SP_Shop_GetByEmail;
+IF OBJECT_ID('ars.SP_GetShopByEmail') IS NOT NULL DROP PROCEDURE ars.SP_GetShopByEmail;
 GO
-CREATE PROCEDURE ars.SP_Shop_GetByEmail
+CREATE PROCEDURE ars.SP_GetShopByEmail
     @VEmail NVARCHAR(200)
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT IShopID, VShopName, VOwnerName, VEmail, VPassword, VAddress, VCity, VPhone, VGSTNumber, DTCreatedDate, DTUpdatedDate, BIsActive
     FROM ars.Shop 
-    WHERE VEmail = @VEmail AND BIsActive = 1;
+    WHERE VEmail = @VEmail;
 END
 GO
 
-IF OBJECT_ID('ars.SP_Shop_Update') IS NOT NULL DROP PROCEDURE ars.SP_Shop_Update;
+IF OBJECT_ID('ars.SP_UpdateShop') IS NOT NULL DROP PROCEDURE ars.SP_UpdateShop;
 GO
-CREATE PROCEDURE ars.SP_Shop_Update
+CREATE PROCEDURE ars.SP_UpdateShop
     @IShopID INT,
     @VShopName NVARCHAR(200),
     @VOwnerName NVARCHAR(150),
-    @VEmail NVARCHAR(200),
-    @VPassword NVARCHAR(256),
     @VAddress NVARCHAR(500),
     @VCity NVARCHAR(100),
     @VPhone NVARCHAR(20),
@@ -76,8 +74,6 @@ BEGIN
         UPDATE ars.Shop 
         SET VShopName = @VShopName, 
             VOwnerName = @VOwnerName, 
-            VEmail = @VEmail, 
-            VPassword = @VPassword, 
             VAddress = @VAddress, 
             VCity = @VCity, 
             VPhone = @VPhone, 
@@ -91,18 +87,49 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID('ars.SP_Shop_Delete') IS NOT NULL DROP PROCEDURE ars.SP_Shop_Delete;
+IF OBJECT_ID('ars.SP_DeleteShop') IS NOT NULL DROP PROCEDURE ars.SP_DeleteShop;
 GO
-CREATE PROCEDURE ars.SP_Shop_Delete
+CREATE PROCEDURE ars.SP_DeleteShop
     @IShopID INT
 AS
 BEGIN
     SET NOCOUNT ON;
     BEGIN TRY
-        UPDATE ars.Shop SET BIsActive = 0 WHERE IShopID = @IShopID;
+        DELETE FROM ars.Shop WHERE IShopID = @IShopID;
     END TRY
     BEGIN CATCH
         THROW;
     END CATCH
+END
+GO
+
+IF OBJECT_ID('ars.SP_GetAllShops') IS NOT NULL DROP PROCEDURE ars.SP_GetAllShops;
+GO
+CREATE PROCEDURE ars.SP_GetAllShops
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT IShopID, VShopName, VOwnerName, VEmail, VPassword, VAddress, VCity, VPhone, VGSTNumber, DTCreatedDate, DTUpdatedDate, BIsActive
+    FROM ars.Shop
+    ORDER BY IShopID DESC;
+END
+GO
+
+IF OBJECT_ID('ars.SP_GetShopsPaged') IS NOT NULL DROP PROCEDURE ars.SP_GetShopsPaged;
+GO
+CREATE PROCEDURE ars.SP_GetShopsPaged
+    @PageNumber INT = 1,
+    @PageSize INT = 10,
+    @SearchTerm NVARCHAR(200) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+
+    SELECT *, COUNT(*) OVER() as TotalCount
+    FROM ars.Shop
+    WHERE (@SearchTerm IS NULL OR VShopName LIKE '%' + @SearchTerm + '%' OR VOwnerName LIKE '%' + @SearchTerm + '%' OR VEmail LIKE '%' + @SearchTerm + '%')
+    ORDER BY IShopID DESC
+    OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;
 END
 GO

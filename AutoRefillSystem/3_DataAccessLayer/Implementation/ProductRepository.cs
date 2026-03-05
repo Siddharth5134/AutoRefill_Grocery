@@ -22,167 +22,248 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
 
         public Product GetProductById(int productId)
         {
-            /*
-            string spName = "ars.SP_Product_GetByID";
-            var parameters = new[] { new SqlParameter("@IProductID", productId) };
-            */
-
-            string query = "SELECT p.*, c.VCategoryName FROM ars.Product p LEFT JOIN ars.Category c ON p.ICategoryID = c.ICategoryID WHERE p.IProductID = @IProductID";
-            var parameters = new[] { new SqlParameter("@IProductID", productId) };
-
+            string spName = "ars.SP_GetProductById";
+            var p = new[] { new SqlParameter("@IProductID", productId) };
             try
             {
-                var dt = _dataConnection.ExecuteQuery(query, parameters);
-                if (dt.Rows.Count == 0) return null;
-
-                return MapRowToProduct(dt.Rows[0]);
+                var dt = _dataConnection.ExecuteQuery(spName, p);
+                return dt.Rows.Count == 0 ? null : MapRowToProduct(dt.Rows[0]);
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error getting product by ID", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error getting product: " + ex.Message, ex); }
         }
 
         public List<Product> GetAllProducts()
         {
-            /*
-            string spName = "ars.SP_Product_GetAll";
-            */
-
-            string query = "SELECT p.*, c.VCategoryName FROM ars.Product p LEFT JOIN ars.Category c ON p.ICategoryID = c.ICategoryID ORDER BY p.VProductName";
-
+            string spName = "ars.SP_GetAllProducts";
             try
             {
-                var dt = _dataConnection.ExecuteQuery(query);
-                var products = new List<Product>();
-
-                foreach (DataRow row in dt.Rows)
-                {
-                    products.Add(MapRowToProduct(row));
-                }
-
-                return products;
+                var dt = _dataConnection.ExecuteQuery(spName);
+                var list = new List<Product>();
+                foreach (DataRow row in dt.Rows) list.Add(MapRowToProduct(row));
+                return list;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error getting all products", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error getting products: " + ex.Message, ex); }
         }
 
         public List<Product> SearchByName(string searchTerm)
         {
-            /*
-            string spName = "ars.SP_Product_SearchByName";
-            var parameters = new[] { new SqlParameter("@VProductName", "%" + searchTerm + "%") };
-            */
-
-            string query = "SELECT p.*, c.VCategoryName FROM ars.Product p LEFT JOIN ars.Category c ON p.ICategoryID = c.ICategoryID WHERE p.VProductName LIKE @VProductName";
-            var parameters = new[] { new SqlParameter("@VProductName", "%" + searchTerm + "%") };
-
+            string spName = "ars.SP_SearchByName";
+            var p = new[] { new SqlParameter("@SearchTerm", searchTerm) };
             try
             {
-                var dt = _dataConnection.ExecuteQuery(query, parameters);
-                var products = new List<Product>();
-
-                foreach (DataRow row in dt.Rows)
-                {
-                    products.Add(MapRowToProduct(row));
-                }
-
-                return products;
+                var dt = _dataConnection.ExecuteQuery(spName, p);
+                var list = new List<Product>();
+                foreach (DataRow row in dt.Rows) list.Add(MapRowToProduct(row));
+                return list;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error searching products by name", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error searching products: " + ex.Message, ex); }
         }
 
         public List<Product> GetByCategory(int categoryId)
         {
-            /*
-            string spName = "ars.SP_Product_GetByCategory";
-            var parameters = new[] { new SqlParameter("@ICategoryID", categoryId) };
-            */
+            string spName = "ars.SP_GetByCategory";
+            var p = new[] { new SqlParameter("@ICategoryID", categoryId) };
+            try
+            {
+                var dt = _dataConnection.ExecuteQuery(spName, p);
+                var list = new List<Product>();
+                foreach (DataRow row in dt.Rows) list.Add(MapRowToProduct(row));
+                return list;
+            }
+            catch (Exception ex) { throw new Exception("Error filtering products: " + ex.Message, ex); }
+        }
 
-            string query = "SELECT p.*, c.VCategoryName FROM ars.Product p LEFT JOIN ars.Category c ON p.ICategoryID = c.ICategoryID WHERE p.ICategoryID = @ICategoryID";
-            var parameters = new[] { new SqlParameter("@ICategoryID", categoryId) };
+        public PagedResult<Product> GetProductsPaged(int pageNumber, int pageSize, string search, int? categoryId, int? subCategoryId)
+        {
+            string spName = "ars.SP_GetProductsPaged";
+            var p = new[]
+            {
+                new SqlParameter("@PageNumber", pageNumber),
+                new SqlParameter("@PageSize",   pageSize),
+                new SqlParameter("@SearchTerm", (object)search ?? DBNull.Value),
+                new SqlParameter("@CategoryID", categoryId.HasValue ? (object)categoryId.Value : DBNull.Value),
+                new SqlParameter("@SubCategoryID", subCategoryId.HasValue ? (object)subCategoryId.Value : DBNull.Value)
+            };
 
             try
             {
-                var dt = _dataConnection.ExecuteQuery(query, parameters);
-                var products = new List<Product>();
+                var dt = _dataConnection.ExecuteQuery(spName, p);
+                var list = new List<Product>();
+                int totalCount = 0;
 
                 foreach (DataRow row in dt.Rows)
                 {
-                    products.Add(MapRowToProduct(row));
+                    list.Add(MapRowToProduct(row));
+                    if (totalCount == 0 && row.Table.Columns.Contains("TotalCount") && row["TotalCount"] != DBNull.Value)
+                    {
+                        totalCount = Convert.ToInt32(row["TotalCount"]);
+                    }
                 }
+                
+                return new PagedResult<Product>(list, totalCount, pageNumber, pageSize);
+            }
+            catch (Exception ex) { throw new Exception("Error getting paged products: " + ex.Message, ex); }
+        }
 
-                return products;
+        public List<SubCategory> GetAllSubCategories()
+        {
+            string spName = "ars.SP_GetAllSubCategories";
+            try {
+                var dt = _dataConnection.ExecuteQuery(spName);
+                var list = new List<SubCategory>();
+                foreach (DataRow row in dt.Rows) list.Add(MapRowToSubCategory(row));
+                return list;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error getting products by category", ex);
+            catch (Exception ex) { throw new Exception("Error getting subcategories: " + ex.Message, ex); }
+        }
+
+        public List<SubCategory> GetSubCategoriesByCategory(int categoryId)
+        {
+            string spName = "ars.SP_GetSubCategoriesByCategory";
+            var p = new[] { new SqlParameter("@ICategoryID", categoryId) };
+            try {
+                var dt = _dataConnection.ExecuteQuery(spName, p);
+                var list = new List<SubCategory>();
+                foreach (DataRow row in dt.Rows) list.Add(MapRowToSubCategory(row));
+                return list;
             }
+            catch (Exception ex) { throw new Exception("Error getting subcategories: " + ex.Message, ex); }
+        }
+
+        public SubCategory GetSubCategoryById(int subCategoryId)
+        {
+            string spName = "ars.SP_GetSubCategoryById";
+            var p = new[] { new SqlParameter("@ISubCategoryID", subCategoryId) };
+            try {
+                var dt = _dataConnection.ExecuteQuery(spName, p);
+                if (dt.Rows.Count > 0) return MapRowToSubCategory(dt.Rows[0]);
+                return null;
+            }
+            catch (Exception ex) { throw new Exception("Error getting subcategory: " + ex.Message, ex); }
         }
 
         public List<Category> GetAllCategories()
         {
-            /*
-            string spName = "ars.SP_Category_GetAll";
-            */
-
-            string query = "SELECT * FROM ars.Category ORDER BY VCategoryName";
-
+            string spName = "ars.SP_GetAllCategories";
             try
             {
-                var dt = _dataConnection.ExecuteQuery(query);
-                var categories = new List<Category>();
-
+                var dt = _dataConnection.ExecuteQuery(spName);
+                var list = new List<Category>();
                 foreach (DataRow row in dt.Rows)
                 {
-                    categories.Add(new Category
+                    list.Add(new Category
                     {
                         ICategoryID = (int)row["ICategoryID"],
-                        VCategoryName = (string)row["VCategoryName"],
-                        BIsActive = (bool)row["BIsActive"]
+                        VCategoryName = (string)row["VCategoryName"]
                     });
                 }
-
-                return categories;
+                return list;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error getting categories", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error getting categories: " + ex.Message, ex); }
         }
 
         public Category GetCategoryById(int categoryId)
         {
-            /*
-            string spName = "ars.SP_Category_GetByID";
-            var parameters = new[] { new SqlParameter("@ICategoryID", categoryId) };
-            */
-
-            string query = "SELECT * FROM ars.Category WHERE ICategoryID = @ICategoryID";
-            var parameters = new[] { new SqlParameter("@ICategoryID", categoryId) };
-
+            string spName = "ars.SP_GetCategoryById";
+            var p = new[] { new SqlParameter("@ICategoryID", categoryId) };
             try
             {
-                var dt = _dataConnection.ExecuteQuery(query, parameters);
+                var dt = _dataConnection.ExecuteQuery(spName, p);
                 if (dt.Rows.Count == 0) return null;
-
-                var row = dt.Rows[0];
                 return new Category
                 {
-                    ICategoryID = (int)row["ICategoryID"],
-                    VCategoryName = (string)row["VCategoryName"],
-                    BIsActive = (bool)row["BIsActive"]
+                    ICategoryID = (int)dt.Rows[0]["ICategoryID"],
+                    VCategoryName = (string)dt.Rows[0]["VCategoryName"]
                 };
             }
-            catch (Exception ex)
+            catch (Exception ex) { throw new Exception("Error getting category: " + ex.Message, ex); }
+        }
+
+        public int CreateProduct(Product product)
+        {
+            string spName = "ars.SP_CreateProduct";
+            var p = new[]
             {
-                throw new Exception("Error getting category by ID", ex);
+                new SqlParameter("@VProductName",       product.VProductName),
+                new SqlParameter("@ICategoryID",        product.ICategoryID.HasValue ? (object)product.ICategoryID.Value : DBNull.Value),
+                new SqlParameter("@VSubCategory",       product.VSubCategory ?? (object)DBNull.Value),
+                new SqlParameter("@VBrand",             product.VBrand ?? (object)DBNull.Value),
+                new SqlParameter("@VFlavor",            product.VFlavor ?? (object)DBNull.Value),
+                new SqlParameter("@VPackSize",          product.VPackSize ?? (object)DBNull.Value),
+                new SqlParameter("@VUnit",              product.VUnit ?? "PCS"),
+                new SqlParameter("@DVDefaultUnitPrice", product.DVDefaultUnitPrice),
+                new SqlParameter("@BIsActive",          product.BIsActive),
+                new SqlParameter("@ICreatedBy",         product.ICreatedBy),
+                new SqlParameter("@IUpdatedBy",         product.IUpdatedBy)
+            };
+            try
+            {
+                var result = _dataConnection.ExecuteScalar(spName, p);
+                return result != null ? Convert.ToInt32(result) : 0;
             }
+            catch (Exception ex) { throw new Exception("Error creating product: " + ex.Message, ex); }
+        }
+
+        public bool UpdateProduct(Product product)
+        {
+            string spName = "ars.SP_UpdateProduct";
+            var p = new[]
+            {
+                new SqlParameter("@IProductID",         product.IProductID),
+                new SqlParameter("@VProductName",       product.VProductName),
+                new SqlParameter("@VBrand",             product.VBrand ?? (object)DBNull.Value),
+                new SqlParameter("@ICategoryID",        product.ICategoryID.HasValue ? (object)product.ICategoryID.Value : DBNull.Value),
+                new SqlParameter("@VSubCategory",       product.VSubCategory ?? (object)DBNull.Value),
+                new SqlParameter("@VFlavor",            product.VFlavor ?? (object)DBNull.Value),
+                new SqlParameter("@VPackSize",          product.VPackSize ?? (object)DBNull.Value),
+                new SqlParameter("@DVDefaultUnitPrice", product.DVDefaultUnitPrice),
+                new SqlParameter("@VUnit",              product.VUnit ?? "PCS"),
+                new SqlParameter("@IUpdatedBy",         product.IUpdatedBy)
+            };
+            try
+            {
+                return _dataConnection.ExecuteNonQuery(spName, p) > 0;
+            }
+            catch (Exception ex) { throw new Exception("Error updating product: " + ex.Message, ex); }
+        }
+
+        public bool DeleteProduct(int productId)
+        {
+            string spName = "ars.SP_DeleteProduct";
+            var p = new[] { new SqlParameter("@IProductID", productId) };
+            try
+            {
+                return _dataConnection.ExecuteNonQuery(spName, p) > 0;
+            }
+            catch (Exception ex) { throw new Exception("Error deleting product: " + ex.Message, ex); }
+        }
+
+        public bool ProductExists(string productName, int? categoryId)
+        {
+            string spName = "ars.SP_ProductExists";
+            var p = new[]
+            {
+                new SqlParameter("@VProductName", productName),
+                new SqlParameter("@ICategoryID",    categoryId.HasValue ? (object)categoryId.Value : DBNull.Value)
+            };
+            try
+            {
+                var result = _dataConnection.ExecuteScalar(spName, p);
+                return result != null && Convert.ToInt32(result) > 0;
+            }
+            catch (Exception ex) { throw new Exception("Error checking product: " + ex.Message, ex); }
+        }
+
+        public int CreateCategory(string categoryName)
+        {
+            string spName = "ars.SP_CreateCategory";
+            var p = new[] { new SqlParameter("@VCategoryName", categoryName) };
+            try
+            {
+                var result = _dataConnection.ExecuteScalar(spName, p);
+                return result != null ? Convert.ToInt32(result) : 0;
+            }
+            catch (Exception ex) { throw new Exception("Error creating category: " + ex.Message, ex); }
         }
 
         private Product MapRowToProduct(DataRow row)
@@ -193,11 +274,15 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
                 VProductName = (string)row["VProductName"],
                 VBrand = row["VBrand"] == DBNull.Value ? null : (string)row["VBrand"],
                 ICategoryID = row["ICategoryID"] == DBNull.Value ? (int?)null : (int)row["ICategoryID"],
-                VCategoryName = row.Table.Columns.Contains("VCategoryName") && row["VCategoryName"] != DBNull.Value ? (string)row["VCategoryName"] : null,
-                VSubCategory = row["VSubCategory"] == DBNull.Value ? null : (string)row["VSubCategory"],
+                VCategoryName = row.Table.Columns.Contains("VCategoryName") ? row["VCategoryName"].ToString() : null,
+                
+                ISubCategoryID = row.Table.Columns.Contains("ISubCategoryID") && row["ISubCategoryID"] != DBNull.Value ? (int?)row["ISubCategoryID"] : null,
+                VSubCategoryName = row.Table.Columns.Contains("VSubCategoryName") && row["VSubCategoryName"] != DBNull.Value ? row["VSubCategoryName"].ToString() : null,
+                VSubCategory = row.Table.Columns.Contains("VSubCategory") && row["VSubCategory"] != DBNull.Value ? row["VSubCategory"].ToString() : null,
+                
                 VFlavor = row["VFlavor"] == DBNull.Value ? null : (string)row["VFlavor"],
                 VPackSize = row["VPackSize"] == DBNull.Value ? null : (string)row["VPackSize"],
-                VUnit = (string)row["VUnit"],
+                VUnit = row["VUnit"] == DBNull.Value ? "PCS" : row["VUnit"].ToString(),
                 DVDefaultUnitPrice = (decimal)row["DVDefaultUnitPrice"],
                 BIsActive = (bool)row["BIsActive"],
                 DTCreatedDate = (DateTime)row["DTCreatedDate"],
@@ -206,152 +291,15 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
                 IUpdatedBy = (int)row["IUpdatedBy"]
             };
         }
-
-        public int CreateProduct(Product product)
+        private SubCategory MapRowToSubCategory(DataRow row)
         {
-            /*
-            string spName = "ars.SP_Product_Create";
-            var parameters = new[]
+            return new SubCategory
             {
-                new SqlParameter("@VProductName",       product.VProductName),
-                new SqlParameter("@ICategoryID",        product.ICategoryID.HasValue ? (object)product.ICategoryID.Value : DBNull.Value),
-                new SqlParameter("@DVDefaultUnitPrice", product.DVDefaultUnitPrice),
-                new SqlParameter("@VUnit",              string.IsNullOrEmpty(product.VUnit) ? "PCS" : product.VUnit),
-                new SqlParameter("@ICreatedBy",         product.ICreatedBy),
-                new SqlParameter("@IUpdatedBy",         product.IUpdatedBy)
+                ISubCategoryID = (int)row["ISubCategoryID"],
+                VSubCategoryName = (string)row["VSubCategoryName"],
+                ICategoryID = (int)row["ICategoryID"],
+                BIsActive = (bool)row["BIsActive"]
             };
-            */
-
-            string query = "INSERT INTO ars.Product (VProductName, ICategoryID, DVDefaultUnitPrice, VUnit, ICreatedBy, IUpdatedBy, DTCreatedDate, DTUpdatedDate) " +
-                           "VALUES (@VProductName, @ICategoryID, @DVDefaultUnitPrice, @VUnit, @ICreatedBy, @IUpdatedBy, GETDATE(), GETDATE()); SELECT SCOPE_IDENTITY();";
-
-            var parameters = new[]
-            {
-                new SqlParameter("@VProductName",       product.VProductName),
-                new SqlParameter("@ICategoryID",        product.ICategoryID.HasValue ? (object)product.ICategoryID.Value : DBNull.Value),
-                new SqlParameter("@DVDefaultUnitPrice", product.DVDefaultUnitPrice),
-                new SqlParameter("@VUnit",              string.IsNullOrEmpty(product.VUnit) ? "PCS" : product.VUnit),
-                new SqlParameter("@ICreatedBy",         product.ICreatedBy),
-                new SqlParameter("@IUpdatedBy",         product.IUpdatedBy)
-            };
-
-            try
-            {
-                var result = _dataConnection.ExecuteScalar(query, parameters);
-                return result != null ? Convert.ToInt32(result) : 0;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error creating product: " + ex.Message, ex);
-            }
-        }
-
-        public bool UpdateProduct(Product product)
-        {
-            /*
-            string spName = "ars.SP_Product_Update";
-            var parameters = new[]
-            {
-                new SqlParameter("@IProductID",          product.IProductID),
-                new SqlParameter("@VProductName",        product.VProductName),
-                new SqlParameter("@ICategoryID",         product.ICategoryID.HasValue ? (object)product.ICategoryID.Value : DBNull.Value),
-                new SqlParameter("@DVDefaultUnitPrice",  product.DVDefaultUnitPrice)
-            };
-            */
-
-            string query = "UPDATE ars.Product SET VProductName = @VProductName, ICategoryID = @ICategoryID, " +
-                           "DVDefaultUnitPrice = @DVDefaultUnitPrice, DTUpdatedDate = GETDATE() WHERE IProductID = @IProductID";
-
-            var parameters = new[]
-            {
-                new SqlParameter("@IProductID",          product.IProductID),
-                new SqlParameter("@VProductName",        product.VProductName),
-                new SqlParameter("@ICategoryID",         product.ICategoryID.HasValue ? (object)product.ICategoryID.Value : DBNull.Value),
-                new SqlParameter("@DVDefaultUnitPrice",  product.DVDefaultUnitPrice)
-            };
-
-            try
-            {
-                return _dataConnection.ExecuteNonQuery(query, parameters) > 0;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error updating product: " + ex.Message, ex);
-            }
-        }
-
-        public bool DeleteProduct(int productId)
-        {
-            /*
-            string spName = "ars.SP_Product_Delete";
-            var parameters = new[] { new SqlParameter("@IProductID", productId) };
-            */
-
-            string checkQuery = "SELECT COUNT(*) FROM ars.ShopProduct WHERE IProductID = @IProductID";
-            var checkParams = new[] { new SqlParameter("@IProductID", productId) };
-
-            try
-            {
-                var count = _dataConnection.ExecuteScalar(checkQuery, checkParams);
-                if (count != null && Convert.ToInt32(count) > 0)
-                    throw new Exception("Cannot delete: product is used by one or more shops");
-
-                string query = "DELETE FROM ars.Product WHERE IProductID = @IProductID";
-                var parameters = new[] { new SqlParameter("@IProductID", productId) };
-                return _dataConnection.ExecuteNonQuery(query, parameters) > 0;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception(ex.Message, ex);
-            }
-        }
-
-        public bool ProductExists(string productName, int? categoryId)
-        {
-            /*
-            string spName = "ars.SP_Product_CheckExists";
-            var parameters = new[]
-            {
-                new SqlParameter("@VProductName", productName),
-                new SqlParameter("@ICategoryID",    categoryId.HasValue ? (object)categoryId.Value : DBNull.Value)
-            };
-            */
-
-            string query = "SELECT COUNT(*) FROM ars.Product WHERE VProductName = @VProductName";
-            if (categoryId.HasValue) query += " AND ICategoryID = @ICategoryID";
-
-            var parameters = new List<SqlParameter> { new SqlParameter("@VProductName", productName) };
-            if (categoryId.HasValue) parameters.Add(new SqlParameter("@ICategoryID", categoryId.Value));
-
-            try
-            {
-                var result = _dataConnection.ExecuteScalar(query, parameters.ToArray());
-                return result != null && Convert.ToInt32(result) > 0;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error checking product existence", ex);
-            }
-        }
-        public int CreateCategory(string categoryName)
-        {
-            /*
-            string spName = "ars.SP_Category_Create";
-            var parameters = new[] { new SqlParameter("@VCategoryName", categoryName) };
-            */
-
-            string query = "INSERT INTO ars.Category (VCategoryName) VALUES (@VCategoryName); SELECT SCOPE_IDENTITY();";
-            var parameters = new[] { new SqlParameter("@VCategoryName", categoryName) };
-
-            try
-            {
-                var result = _dataConnection.ExecuteScalar(query, parameters);
-                return result != null ? Convert.ToInt32(result) : 0;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error creating category", ex);
-            }
         }
     }
 }

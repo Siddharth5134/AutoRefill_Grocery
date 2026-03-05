@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AutoRefillSystem.BusinessLogicLayer;
 using AutoRefillSystem.DataAccessLayer.Models;
 
@@ -19,5 +20,10 @@ namespace AutoRefillSystem.BusinessLogicLayer.Interfaces
 
         // Update
         Result<bool> UpdateShop(Shop shop);
+
+        // Bulk
+        Result<List<Shop>> GetAllShops();
+        Result<PagedResult<Shop>> GetShopsPaged(int pageNumber, int pageSize, string search);
+        Result<bool> DeleteShop(int shopId);
     }
 }

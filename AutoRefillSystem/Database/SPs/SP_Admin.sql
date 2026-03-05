@@ -1,9 +1,9 @@
 USE BasicTraining;
 GO
 
-IF OBJECT_ID('ars.SP_Admin_Create') IS NOT NULL DROP PROCEDURE ars.SP_Admin_Create;
+IF OBJECT_ID('ars.SP_CreateAdmin') IS NOT NULL DROP PROCEDURE ars.SP_CreateAdmin;
 GO
-CREATE PROCEDURE ars.SP_Admin_Create
+CREATE PROCEDURE ars.SP_CreateAdmin
     @VFirstName NVARCHAR(150),
     @VLastName NVARCHAR(150),
     @VEmail NVARCHAR(200),
@@ -25,9 +25,9 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID('ars.SP_Admin_GetByID') IS NOT NULL DROP PROCEDURE ars.SP_Admin_GetByID;
+IF OBJECT_ID('ars.SP_GetAdminById') IS NOT NULL DROP PROCEDURE ars.SP_GetAdminById;
 GO
-CREATE PROCEDURE ars.SP_Admin_GetByID
+CREATE PROCEDURE ars.SP_GetAdminById
     @IAdminID INT
 AS
 BEGIN
@@ -38,9 +38,9 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID('ars.SP_Admin_GetByEmail') IS NOT NULL DROP PROCEDURE ars.SP_Admin_GetByEmail;
+IF OBJECT_ID('ars.SP_GetAdminByEmail') IS NOT NULL DROP PROCEDURE ars.SP_GetAdminByEmail;
 GO
-CREATE PROCEDURE ars.SP_Admin_GetByEmail
+CREATE PROCEDURE ars.SP_GetAdminByEmail
     @VEmail NVARCHAR(200)
 AS
 BEGIN
@@ -51,9 +51,9 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID('ars.SP_Admin_Update') IS NOT NULL DROP PROCEDURE ars.SP_Admin_Update;
+IF OBJECT_ID('ars.SP_UpdateAdmin') IS NOT NULL DROP PROCEDURE ars.SP_UpdateAdmin;
 GO
-CREATE PROCEDURE ars.SP_Admin_Update
+CREATE PROCEDURE ars.SP_UpdateAdmin
     @IAdminID INT,
     @VFirstName NVARCHAR(150),
     @VLastName NVARCHAR(150),
@@ -78,9 +78,9 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID('ars.SP_Admin_Delete') IS NOT NULL DROP PROCEDURE ars.SP_Admin_Delete;
+IF OBJECT_ID('ars.SP_DeleteAdmin') IS NOT NULL DROP PROCEDURE ars.SP_DeleteAdmin;
 GO
-CREATE PROCEDURE ars.SP_Admin_Delete
+CREATE PROCEDURE ars.SP_DeleteAdmin
     @IAdminID INT
 AS
 BEGIN
@@ -94,9 +94,9 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID('ars.SP_Admin_UpdateLastLogin') IS NOT NULL DROP PROCEDURE ars.SP_Admin_UpdateLastLogin;
+IF OBJECT_ID('ars.SP_UpdateAdminLastLogin') IS NOT NULL DROP PROCEDURE ars.SP_UpdateAdminLastLogin;
 GO
-CREATE PROCEDURE ars.SP_Admin_UpdateLastLogin
+CREATE PROCEDURE ars.SP_UpdateAdminLastLogin
     @IAdminID INT
 AS
 BEGIN
@@ -110,9 +110,9 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID('ars.SP_Admin_UpdatePassword') IS NOT NULL DROP PROCEDURE ars.SP_Admin_UpdatePassword;
+IF OBJECT_ID('ars.SP_UpdateAdminPassword') IS NOT NULL DROP PROCEDURE ars.SP_UpdateAdminPassword;
 GO
-CREATE PROCEDURE ars.SP_Admin_UpdatePassword
+CREATE PROCEDURE ars.SP_UpdateAdminPassword
     @IAdminID INT,
     @VPasswordHash NVARCHAR(256)
 AS

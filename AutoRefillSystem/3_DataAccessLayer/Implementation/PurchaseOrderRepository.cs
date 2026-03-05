@@ -22,62 +22,37 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
 
         public PurchaseOrder GetPurchaseOrderById(int poId)
         {
-            /*
-            string spName = "ars.SP_PurchaseOrder_GetByID";
+            string spName = "ars.SP_GetPurchaseOrderById";
             var parameters = new[] { new SqlParameter("@IPOID", poId) };
-            */
-
-            string query = "SELECT * FROM ars.PurchaseOrder WHERE IPOID = @IPOID";
-            var parameters = new[] { new SqlParameter("@IPOID", poId) };
-
             try
             {
-                var dt = _dataConnection.ExecuteQuery(query, parameters);
+                var dt = _dataConnection.ExecuteQuery(spName, parameters);
                 if (dt.Rows.Count == 0) return null;
 
                 var po = MapRowToPO(dt.Rows[0]);
                 po.Items = GetItemsByPOId(poId);
                 return po;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error getting PO by ID", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error getting PO: " + ex.Message, ex); }
         }
 
         public List<PurchaseOrder> GetPurchaseOrdersByShopId(int shopId)
         {
-            /*
-            string spName = "ars.SP_PurchaseOrder_GetByShop";
+            string spName = "ars.SP_GetPurchaseOrdersByShopId";
             var parameters = new[] { new SqlParameter("@IShopID", shopId) };
-            */
-
-            string query = "SELECT * FROM ars.PurchaseOrder WHERE IShopID = @IShopID ORDER BY DTGeneratedDate DESC";
-            var parameters = new[] { new SqlParameter("@IShopID", shopId) };
-
             try
             {
-                var dt = _dataConnection.ExecuteQuery(query, parameters);
+                var dt = _dataConnection.ExecuteQuery(spName, parameters);
                 var list = new List<PurchaseOrder>();
-
-                foreach (DataRow row in dt.Rows)
-                {
-                    list.Add(MapRowToPO(row));
-                }
-
+                foreach (DataRow row in dt.Rows) list.Add(MapRowToPO(row));
                 return list;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error getting POs for shop", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error getting POs: " + ex.Message, ex); }
         }
 
         public int CreatePurchaseOrder(PurchaseOrder po)
         {
-            /*
-            string spName = "ars.SP_PurchaseOrder_Create";
-
+            string spName = "ars.SP_CreatePurchaseOrder";
             var parameters = new[]
             {
                 new SqlParameter("@IShopID",          po.IShopID),
@@ -88,25 +63,9 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
                 new SqlParameter("@DTCreatedDate",    po.DTCreatedDate),
                 new SqlParameter("@VCreatedBy",       po.VCreatedBy ?? (object)DBNull.Value)
             };
-            */
-
-            string query = "INSERT INTO ars.PurchaseOrder (IShopID, VStatus, DTGeneratedDate, VNotes, VGeneratedBy, DTCreatedDate, VCreatedBy) " +
-                           "VALUES (@IShopID, @VStatus, @DTGeneratedDate, @VNotes, @VGeneratedBy, @DTCreatedDate, @VCreatedBy); SELECT SCOPE_IDENTITY();";
-
-            var parameters = new[]
-            {
-                new SqlParameter("@IShopID",          po.IShopID),
-                new SqlParameter("@VStatus",          po.VStatus ?? "Draft"),
-                new SqlParameter("@DTGeneratedDate",  po.DTGeneratedDate),
-                new SqlParameter("@VNotes",           po.VNotes ?? (object)DBNull.Value),
-                new SqlParameter("@VGeneratedBy",     po.VGeneratedBy ?? "System"),
-                new SqlParameter("@DTCreatedDate",    po.DTCreatedDate),
-                new SqlParameter("@VCreatedBy",       po.VCreatedBy ?? (object)DBNull.Value)
-            };
-
             try
             {
-                var result = _dataConnection.ExecuteScalar(query, parameters);
+                var result = _dataConnection.ExecuteScalar(spName, parameters);
                 int poId = result != null ? Convert.ToInt32(result) : 0;
 
                 if (poId > 0 && po.Items != null)
@@ -117,70 +76,39 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
                         CreatePurchaseOrderItem(item);
                     }
                 }
-
                 return poId;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error creating PO", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error creating PO: " + ex.Message, ex); }
         }
 
         public bool UpdatePOStatus(int poId, string status)
         {
-            /*
-            string spName = "ars.SP_PurchaseOrder_UpdateStatus";
+            string spName = "ars.SP_UpdatePOStatus";
             var parameters = new[]
             {
                 new SqlParameter("@IPOID", poId),
                 new SqlParameter("@VStatus", status)
             };
-            */
-
-            string query = "UPDATE ars.PurchaseOrder SET VStatus = @VStatus";
-            if (status == "Approved") query += ", DTApprovedDate = GETDATE()";
-            query += " WHERE IPOID = @IPOID";
-
-            var parameters = new[]
-            {
-                new SqlParameter("@IPOID", poId),
-                new SqlParameter("@VStatus", status)
-            };
-
             try
             {
-                return _dataConnection.ExecuteNonQuery(query, parameters) > 0;
+                return _dataConnection.ExecuteNonQuery(spName, parameters) > 0;
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error updating PO status", ex);
-            }
+            catch (Exception ex) { throw new Exception("Error updating PO status: " + ex.Message, ex); }
         }
 
         private List<PurchaseOrderItem> GetItemsByPOId(int poId)
         {
-            /*
-            string spName = "ars.SP_PurchaseOrderItem_GetByPOID";
+            string spName = "ars.SP_GetItemsByPOId";
             var parameters = new[] { new SqlParameter("@IPOID", poId) };
-            */
-
-            string query = "SELECT * FROM ars.PurchaseOrderItem WHERE IPOID = @IPOID";
-            var parameters = new[] { new SqlParameter("@IPOID", poId) };
-
-            var dt = _dataConnection.ExecuteQuery(query, parameters);
+            var dt = _dataConnection.ExecuteQuery(spName, parameters);
             var items = new List<PurchaseOrderItem>();
-            foreach (DataRow row in dt.Rows)
-            {
-                items.Add(MapRowToPOItem(row));
-            }
+            foreach (DataRow row in dt.Rows) items.Add(MapRowToPOItem(row));
             return items;
         }
 
         private int CreatePurchaseOrderItem(PurchaseOrderItem item)
         {
-            /*
-            string spName = "ars.SP_PurchaseOrderItem_Create";
-
+            string spName = "ars.SP_CreatePurchaseOrderItem";
             var parameters = new[]
             {
                 new SqlParameter("@IPOID",                 item.IPOID),
@@ -195,27 +123,7 @@ namespace AutoRefillSystem.DataAccessLayer.Implementation
                 new SqlParameter("@VReasonTriggered",      item.VReasonTriggered ?? (object)DBNull.Value),
                 new SqlParameter("@DTCreatedDate",         item.DTCreatedDate)
             };
-            */
-
-            string query = "INSERT INTO ars.PurchaseOrderItem (IPOID, IProductID, IShopProductID, DCurrentStockSnapshot, DReorderPointSnapshot, DDAS_Snapshot, ISuggestedQty, IFinalQty, DEstimatedCost, VReasonTriggered, DTCreatedDate) " +
-                           "VALUES (@IPOID, @IProductID, @IShopProductID, @DCurrentStockSnapshot, @DReorderPointSnapshot, @DDAS_Snapshot, @ISuggestedQty, @IFinalQty, @DEstimatedCost, @VReasonTriggered, @DTCreatedDate); SELECT SCOPE_IDENTITY();";
-
-            var parameters = new[]
-            {
-                new SqlParameter("@IPOID",                 item.IPOID),
-                new SqlParameter("@IProductID",           item.IProductID),
-                new SqlParameter("@IShopProductID",       item.IShopProductID),
-                new SqlParameter("@DCurrentStockSnapshot", item.DCurrentStockSnapshot ?? (object)DBNull.Value),
-                new SqlParameter("@DReorderPointSnapshot", item.DReorderPointSnapshot ?? (object)DBNull.Value),
-                new SqlParameter("@DDAS_Snapshot",         item.DDAS_Snapshot ?? (object)DBNull.Value),
-                new SqlParameter("@ISuggestedQty",         item.ISuggestedQty),
-                new SqlParameter("@IFinalQty",             item.IFinalQty ?? (object)DBNull.Value),
-                new SqlParameter("@DEstimatedCost",        item.DEstimatedCost ?? (object)DBNull.Value),
-                new SqlParameter("@VReasonTriggered",      item.VReasonTriggered ?? (object)DBNull.Value),
-                new SqlParameter("@DTCreatedDate",         item.DTCreatedDate)
-            };
-
-            var result = _dataConnection.ExecuteScalar(query, parameters);
+            var result = _dataConnection.ExecuteScalar(spName, parameters);
             return result != null ? Convert.ToInt32(result) : 0;
         }
 

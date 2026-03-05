@@ -15,7 +15,10 @@ namespace AutoRefillSystem.DataAccessLayer.Models
         // Optional: Navigation — populated via JOIN when needed
         public string VCategoryName { get; set; }
 
-        public string VSubCategory { get; set; }
+        public int? ISubCategoryID { get; set; }
+        public string VSubCategoryName { get; set; }
+
+        public string VSubCategory { get; set; } // Kept for backward compatibility
         public string VFlavor { get; set; }
         public string VPackSize { get; set; }
 

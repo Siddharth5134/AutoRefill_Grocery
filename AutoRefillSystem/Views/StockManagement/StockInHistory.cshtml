@@ -9,15 +9,16 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewBag.Title</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="@Url.Content("~/Content/Inventory_Premium.css")" rel="stylesheet" type="text/css" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" />
 </head>
 <body>
-<div class="inv-navbar" style="background: #2b3e50;">
-    <strong>📋 Replenishment Logs</strong>
+<div class="inv-navbar">
+    <strong><i class="fas fa-clipboard-list"></i> REPLENISHMENT AUDIT LEDGER</strong>
     <div class="inv-nav-links">
-        <a href="@Url.Action("MyProducts")">Inventory</a>
-        <a href="@Url.Action("RecordStockIn")" class="inv-btn-blue" style="padding: 5px 10px; border-radius: 4px; text-decoration: none;">+ Log Delivery</a>
+        <a href="@Url.Action("MyProducts")"><i class="fas fa-boxes-stacked"></i> Inventory</a>
+        <a href="@Url.Action("RecordStockIn")" style="background: var(--merchant-accent); color: white; padding: 8px 16px; border-radius: 10px; text-decoration: none;"><i class="fas fa-plus"></i> Log Arrival</a>
         <a href="@Url.Action("Dashboard","ShopOwner")">Dashboard</a>
     </div>
 </div>
@@ -25,18 +26,18 @@
 <div class="inv-content">
     <div class="inv-page-header">
         <div>
-            <h2>📚 Stock-In History</h2>
-            <p style="color: #666; font-size: 14px; margin-top: 5px;">A full audit trail of all products added to your shop's inventory.</p>
+            <h2>Stock-In History</h2>
+            <p style="color: var(--merchant-text-sub); margin-top: 8px;">A comprehensive audit trail of system inventory updates.</p>
         </div>
     </div>
 
     @if (Model.Records == null || Model.Records.Count == 0)
     {
-        <div style="background:white;padding:100px 40px;text-align:center;border-radius:12px;box-shadow: var(--shadow-soft);">
-            <i class="fas fa-history" style="font-size: 64px; color: #eee; margin-bottom: 25px;"></i>
-            <h3 style="color: #444; margin-bottom: 10px;">No history records found</h3>
-            <p style="color: #888; margin-bottom: 30px;">Historical data will appear here once you record your first stock arrival.</p>
-            <a href="@Url.Action("RecordStockIn")" class="inv-btn inv-btn-blue">Log a Delivery</a>
+        <div style="background:white;padding:120px 40px;text-align:center;border-radius:30px;box-shadow: var(--merchant-shadow);">
+            <i class="fas fa-receipt" style="font-size: 80px; color: #f1f5f9; margin-bottom: 30px;"></i>
+            <h3 style="color: var(--merchant-text-main); margin-bottom: 15px; font-size: 24px; font-weight: 800;">No records in ledger</h3>
+            <p style="color: var(--merchant-text-sub); margin-bottom: 40px;">Historical fulfillment data will appear here once replenishment is logged.</p>
+            <a href="@Url.Action("RecordStockIn")" class="inv-btn-blue" style="display:inline-block; padding: 18px 40px; border-radius:18px; text-decoration:none; font-weight:800; color:white;">Record First Delivery</a>
         </div>
     }
     else
@@ -45,10 +46,10 @@
             <table class="inv-table">
                 <thead>
                     <tr>
-                        <th style="width: 60px;">#</th>
-                        <th>Product Details</th>
-                        <th>Quantity Added</th>
-                        <th>Arrival Date</th>
+                        <th style="width: 80px;">S.No</th>
+                        <th>Product Context</th>
+                        <th>Arrival Payload</th>
+                        <th>Timestamp</th>
                         <th>Transaction Notes</th>
                     </tr>
                 </thead>
@@ -57,20 +58,26 @@
                 @foreach (var r in Model.Records)
                 {
                     <tr>
-                        <td style="color: #999; font-weight: 700;">@counter</td>
+                        <td style="color: var(--merchant-text-sub); font-weight: 800; font-size: 13px;">@counter.ToString("D2")</td>
                         <td>
-                            <div style="font-weight: 700; color: #2c3e50;">@r.VProductName</div>
-                            <div style="font-size: 11px; color: #999;">LOG: #TRX-@r.IStockInID.ToString("D5")</div>
+                            <div style="font-weight: 800; color: var(--merchant-text-main); font-size: 15px;">@r.VProductName</div>
+                            <div style="font-size: 11px; color: var(--merchant-green-primary); font-weight: 800; margin-top: 4px; letter-spacing: 0.5px;">TRXID: #@r.IStockInID.ToString("D6")</div>
                         </td>
                         <td>
-                            <strong style="color: var(--primary-green); font-size: 16px;">+@r.IQuantityAdded</strong> <span style="font-size: 12px; color: #888;">units</span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="background: var(--merchant-green-glow); color: var(--merchant-green-deep); font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--merchant-green-deep);">+@r.IQuantityAdded</span>
+                                <span style="font-size: 12px; color: var(--merchant-text-sub); font-weight: 700;">UNITS</span>
+                            </div>
                         </td>
                         <td>
-                            <div style="font-weight: 600;">@r.DTStockInDate.ToString("dd MMM yyyy")</div>
-                            <div style="font-size: 11px; color: #b2bec3;">@r.DTStockInDate.ToString("hh:mm tt")</div>
+                            <div style="font-weight: 700; color: var(--merchant-text-main);">@r.DTStockInDate.ToString("dd MMM, yyyy")</div>
+                            <div style="font-size: 11px; color: var(--merchant-text-sub); font-weight: 600;">@r.DTStockInDate.ToString("hh:mm tt")</div>
                         </td>
                         <td>
-                            <span style="font-style: italic; color: #666; font-size: 13px;">@(string.IsNullOrEmpty(r.VNotes) ? "— No supplementary data —" : r.VNotes)</span>
+                            <div style="font-size: 13px; color: var(--merchant-text-sub); line-height: 1.4; padding: 10px; background: #f8fafc; border-radius: 12px; border: 1px solid #f1f5f9; min-width: 250px;">
+                                <i class="fas fa-quote-left" style="opacity: 0.1; font-size: 10px; margin-right: 5px;"></i>
+                                @(string.IsNullOrEmpty(r.VNotes) ? "No system notes attached" : r.VNotes)
+                            </div>
                         </td>
                     </tr>
                     counter++;
@@ -79,10 +86,10 @@
             </table>
         </div>
     }
+    
+    <footer>
+        &copy; @DateTime.Now.Year Auto Refill System | Ledger Audit V4.2
+    </footer>
 </div>
-
-<footer style="text-align: center; padding: 40px; color: #999; font-size: 12px;">
-    &copy; @DateTime.Now.Year Auto Refill System | Replenishment Audit Trail
-</footer>
 </body>
 </html>

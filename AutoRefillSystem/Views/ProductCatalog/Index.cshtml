@@ -29,13 +29,29 @@
                 
                 <div class="category-filter">
                     <i class="fas fa-tag"></i>
-                    <select name="categoryId" onchange="this.form.submit()">
+                    <select id="catFilter" name="categoryId" onchange="updateSubCats(this.value)">
                         <option value="">All Categories</option>
                         @foreach (var cat in Model.Categories)
                         {
                             <option value="@cat.ICategoryID" @(Model.SelectedCategoryID == cat.ICategoryID ? "selected" : "")>
                                 @cat.VCategoryName
                             </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="category-filter">
+                    <i class="fas fa-layer-group"></i>
+                    <select id="subCatFilter" name="subCategoryId">
+                        <option value="">All SubCategories</option>
+                        @if (Model.SubCategories != null)
+                        {
+                            foreach (var sc in Model.SubCategories)
+                            {
+                                <option value="@sc.ISubCategoryID" @(Model.SelectedSubCategoryID == sc.ISubCategoryID ? "selected" : "")>
+                                    @sc.VSubCategoryName
+                                </option>
+                            }
                         }
                     </select>
                 </div>
@@ -57,6 +73,13 @@
             <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
         </div>
     }
+    
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert-premium danger-glow animation-slide-in">
+            <i class="fas fa-triangle-exclamation"></i> @TempData["ErrorMessage"]
+        </div>
+    }
 
     <!-- Product Grid/Table -->
     <div class="table-container-premium">
@@ -74,15 +97,45 @@
                 {
                     foreach (var p in Model.Products)
                     {
-                        <tr class="product-row">
+                        <tr class="product-row @(p.HasVariations ? "has-variations" : "")">
                             <td>
                                 <div class="product-info-cell">
+                                    @if (p.HasVariations)
+                                    {
+                                        <div class="variation-toggle" onclick="toggleVariations(this, @p.IProductID)" title="View Variations">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div style="width: 24px;"></div>
+                                    }
                                     <div class="product-icon-circle">
                                         <i class="fas fa-box"></i>
                                     </div>
                                     <div class="text-details">
+                                        <div class="brand-sub-row">
+                                            @if (!string.IsNullOrEmpty(p.VBrand))
+                                            {
+                                                <span class="brand-badge-premium">@p.VBrand.ToUpper()</span>
+                                            }
+                                            @if (!string.IsNullOrEmpty(p.VSubCategoryName))
+                                            {
+                                                <span class="sub-cat-pill"><i class="fas fa-layer-group"></i> @p.VSubCategoryName</span>
+                                            }
+                                            else if (!string.IsNullOrEmpty(p.VSubCategory))
+                                            {
+                                                <span class="sub-cat-pill"><i class="fas fa-layer-group"></i> @p.VSubCategory</span>
+                                            }
+                                        </div>
                                         <span class="product-name">@p.VProductName</span>
-                                        <span class="product-id">PID: #@p.IProductID.ToString("D4")</span>
+                                        <div class="meta-row">
+                                            <span class="product-id">PID: #@p.IProductID.ToString("D4")</span>
+                                            @if (!p.HasVariations && !string.IsNullOrEmpty(p.VPackSize))
+                                            {
+                                                <span class="lone-pack-size"><i class="fas fa-weight-hanging"></i> @p.VPackSize @p.VUnit</span>
+                                            }
+                                        </div>
                                     </div>
                                 </div>
                             </td>
@@ -92,22 +145,88 @@
                                 </span>
                             </td>
                             <td>
-                                <span class="price-text">₹ @p.DVDefaultUnitPrice.ToString("N2")</span>
+                                @if (p.HasVariations)
+                                {
+                                    <span class="price-range">Multiple Prices</span>
+                                }
+                                else
+                                {
+                                    <span class="price-text">₹ @p.DVDefaultUnitPrice.ToString("N2")</span>
+                                }
                             </td>
                             <td class="text-center">
-                                <div class="action-buttons">
-                                    <a href="@Url.Action("Edit", new { id = p.IProductID })" class="btn-icon edit" title="Edit Product">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <form action="@Url.Action("Delete", new { id = p.IProductID })" method="post" style="display:inline-block;" onsubmit="return confirm('Archive this product permanently? This cannot be undone.');">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn-icon delete" title="Delete Product">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </button>
-                                    </form>
-                                </div>
+                                @if (!p.HasVariations)
+                                {
+                                    <div class="action-buttons">
+                                        <a href="@Url.Action("Edit", new { id = p.IProductID })" class="btn-icon edit" title="Edit Product">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <form action="@Url.Action("Delete", new { id = p.IProductID })" method="post" style="display:inline-block;" onsubmit="return confirm('Archive this product permanently? This cannot be undone.');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-icon delete" title="Delete Product">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-sub" style="font-size: 11px;">Expand to manage</span>
+                                }
                             </td>
                         </tr>
+                        if (p.HasVariations)
+                        {
+                            <tr id="vars-@p.IProductID" class="variation-expanded-row" style="display: none;">
+                                <td colspan="4" style="padding: 0;">
+                                    <div class="variation-inner-panel">
+                                        <table class="inner-vars-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Variation / Pack Size</th>
+                                                    <th>Price (₹)</th>
+                                                    <th class="text-center">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var v in p.Variations)
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                                <i class="fas fa-arrow-turn-up fa-rotate-90" style="color: #cbd5e1; font-size: 12px;"></i>
+                                                                <div class="var-info">
+                                                                    <strong style="color: #475569;">@v.VPackSize</strong>
+                                                                    @if (!string.IsNullOrEmpty(v.VUnit)) { <span class="badge-unit">@v.VUnit</span> }
+                                                                    @if (!string.IsNullOrEmpty(v.VBrand) && v.VBrand != p.VBrand)
+                                                                    {
+                                                                        <span class="var-brand">@v.VBrand</span>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td><strong>@v.DVDefaultUnitPrice.ToString("N2")</strong></td>
+                                                        <td class="text-center">
+                                                            <div class="action-buttons">
+                                                                <a href="@Url.Action("Edit", new { id = v.IProductID })" class="btn-icon edit sm" title="Edit Variation">
+                                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                                </a>
+                                                                <form action="@Url.Action("Delete", new { id = v.IProductID })" method="post" style="display:inline-block;" onsubmit="return confirm('Archive this variation?');">
+                                                                    @Html.AntiForgeryToken()
+                                                                    <button type="submit" class="btn-icon delete sm" title="Delete Variation">
+                                                                        <i class="fa-solid fa-trash-can"></i>
+                                                                    </button>
+                                                                </form>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
                     }
                 }
                 else
@@ -124,7 +243,58 @@
     </div>
 
     <div class="catalog-footer">
-        <p>Showing <strong>@Model.Products.Count</strong> of <strong>@Model.TotalCount</strong> entries</p>
+        <div class="entries-info">
+            Showing <strong>@Model.Products.Count</strong> of <strong>@Model.TotalCount</strong> entries
+        </div>
+        
+        @if (Model.TotalPages > 1)
+        {
+            <div class="pagination-premium">
+                @if (Model.PageNumber > 1)
+                {
+                    <a href="@Url.Action("Index", new { page = Model.PageNumber - 1, search = Model.SearchTerm, categoryId = Model.SelectedCategoryID })" class="page-arrow" title="Previous Page">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                }
+                else
+                {
+                    <span class="page-arrow disabled"><i class="fas fa-arrow-left"></i></span>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.PageNumber)
+                    {
+                        <span class="page-number active">@i</span>
+                    }
+                    else if (i <= 3 || i >= Model.TotalPages - 2 || (i >= Model.PageNumber - 1 && i <= Model.PageNumber + 1))
+                    {
+                        <a href="@Url.Action("Index", new { page = i, search = Model.SearchTerm, categoryId = Model.SelectedCategoryID })" class="page-number">@i</a>
+                    }
+                    else if (i == 4 && Model.PageNumber > 5)
+                    {
+                        <span class="page-ellipsis">...</span>
+                        i = Model.PageNumber - 2; // Jump to window
+                    }
+                    else if (i == Model.PageNumber + 2 && i < Model.TotalPages - 2)
+                    {
+                        <span class="page-ellipsis">...</span>
+                        i = Model.TotalPages - 3; // Jump to end window
+                    }
+                }
+
+                @if (Model.PageNumber < Model.TotalPages)
+                {
+                    <a href="@Url.Action("Index", new { page = Model.PageNumber + 1, search = Model.SearchTerm, categoryId = Model.SelectedCategoryID })" class="page-arrow" title="Next Page">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                }
+                else
+                {
+                    <span class="page-arrow disabled"><i class="fas fa-arrow-right"></i></span>
+                }
+            </div>
+        }
     </div>
 </div>
 
@@ -409,4 +579,192 @@
         border: 1px solid #bbf7d0;
         box-shadow: 0 4px 12px rgba(22, 101, 52, 0.05);
     }
+
+    /* Pagination Premium Styles */
+    .catalog-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        padding: 20px;
+        background: rgba(255,255,255,0.4);
+        border-radius: 20px;
+        border: 1px solid var(--border-glass);
+        backdrop-filter: blur(10px);
+    }
+
+    .entries-info {
+        font-size: 14px;
+        color: var(--text-sub);
+    }
+
+    .pagination-premium {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .page-number, .page-arrow {
+        min-width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: white;
+        color: var(--text-main);
+        text-decoration: none !important;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .page-number:hover, .page-arrow:not(.disabled):hover {
+        background: var(--primary);
+        color: white !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    }
+
+    .page-number.active {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        border: none;
+    }
+
+    .page-arrow.disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        background: rgba(0,0,0,0.05);
+    }
+
+    .page-ellipsis {
+        color: var(--text-sub);
+        padding: 0 5px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    /* Variation Styles */
+    .variation-toggle {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-sub);
+        transition: all 0.3s;
+        border-radius: 8px;
+    }
+    .variation-toggle:hover { background: #f1f5f9; color: var(--primary); }
+    .variation-toggle.expanded { transform: rotate(90deg); color: var(--primary); background: #eff6ff; }
+    
+    .variation-expanded-row { background: #fdfdfe !important; }
+    .variation-inner-panel { padding: 10px 40px 25px 85px; background: #fafbfc; border-bottom: 2px solid #f1f5f9; }
+    
+    .inner-vars-table { width: 100%; border-collapse: separate; border-spacing: 0 5px; }
+    .inner-vars-table th { font-size: 11px; color: #94a3b8; text-transform: uppercase; padding: 5px 15px; text-align: left; }
+    .inner-vars-table td { background: white; padding: 12px 18px; border: 1px solid #f1f5f9; font-size: 14px; }
+    .inner-vars-table tr td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+    .inner-vars-table tr td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+    
+    .price-range { font-size: 13px; color: var(--primary); font-weight: 700; background: #f5f3ff; padding: 4px 10px; border-radius: 15px; }
+    .btn-icon.sm { width: 32px; height: 32px; font-size: 12px; }
+    .badge-unit { font-size: 10px; background: #f1f5f9; color: #64748b; padding: 2px 6px; border-radius: 4px; margin-left: 5px; }
+
+    .brand-badge-premium {
+        display: inline-block;
+        padding: 3px 10px;
+        background: linear-gradient(135deg, #1e293b, #334155);
+        color: white;
+        font-size: 10px;
+        font-weight: 800;
+        border-radius: 6px;
+        letter-spacing: 0.8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .sub-cat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 8px;
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 700;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .brand-sub-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+    }
+
+    .lone-pack-size {
+        font-size: 11px;
+        font-weight: 700;
+        color: #0ea5e9;
+        background: #f0f9ff;
+        padding: 2px 8px;
+        border-radius: 5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .danger-glow { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
 </style>
+
+<script>
+    function toggleVariations(btn, id) {
+        var panel = document.getElementById('vars-' + id);
+        if (panel.style.display === 'none') {
+            panel.style.display = 'table-row';
+            btn.classList.add('expanded');
+        } else {
+            panel.style.display = 'none';
+            btn.classList.remove('expanded');
+        }
+    }
+
+    function updateSubCats(catId) {
+        var subCatDropdown = document.getElementById('subCatFilter');
+        if (!subCatDropdown) return;
+        
+        subCatDropdown.innerHTML = '<option value="">Loading...</option>';
+        
+        if (!catId || catId === "") {
+            subCatDropdown.innerHTML = '<option value="">All SubCategories</option>';
+            return;
+        }
+
+        var url = '@Url.Action("GetSubCategories", "ProductCatalog")?categoryId=' + catId;
+        
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                var data = JSON.parse(xhr.responseText);
+                subCatDropdown.innerHTML = '<option value="">All SubCategories</option>';
+                if (data && data.length > 0) {
+                    data.forEach(function(item) {
+                        var opt = document.createElement('option');
+                        opt.value = item.value;
+                        opt.text = item.text;
+                        subCatDropdown.add(opt);
+                    });
+                }
+            } else if (xhr.readyState === 4) {
+                subCatDropdown.innerHTML = '<option value="">All SubCategories</option>';
+            }
+        };
+        xhr.send();
+    }
+</script>
